@@ -1,0 +1,7 @@
+# Só o site vai para o GitHub: index.html, musicas.json e README.md.
+# Todo o resto desta pasta fica só no computador.
+*
+!.gitignore
+!index.html
+!musicas.json
+!README.md
