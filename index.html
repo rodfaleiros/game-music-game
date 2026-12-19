@@ -97,6 +97,8 @@ input.auto{border-color:#f5c542;background:#2a2716}
     <label>Nomes alternativos (opcional) — separe com <b>;</b>
       <input id="aAlt" placeholder="ex.: Ground Theme; Main Theme" autocomplete="off"></label>
     <label>Jogo de origem<input id="aGame"></label>
+    <label>Nomes alternativos do jogo (opcional) — separe com <b>;</b>
+      <input id="aAltGame" placeholder="ex.: Super Mario World 2; SMW2" autocomplete="off"></label>
     <label>Console<input id="aCons"></label>
     <label>Ano de lançamento<input id="aYear" type="number" min="1950" max="2100"></label>
     <label>Início do trecho (opcional) — ex.: <b>1:30</b> ou <b>90</b>. Vazio = trecho aleatório a cada rodada
@@ -235,9 +237,14 @@ function textScore(ans, corr, max, strip) {
   return Math.max(full, wordNumScore(canon(ans, true), canon(corr, true), max));
 }
 // Nome da música: vale a melhor nota entre o nome principal e os nomes alternativos
-const altList = s => String(s.alt || '').split(';').map(x => x.trim()).filter(Boolean);
+const splitAlt = v => String(v || '').split(';').map(x => x.trim()).filter(Boolean);
+const altList = s => splitAlt(s.alt);
+const altGameList = s => splitAlt(s.altGame);
 function nameScore(ans, song) {
   return Math.max(...[song.name, ...altList(song)].map(n => textScore(ans, n, 10, true)));
+}
+function gameScore(ans, song) {
+  return Math.max(...[song.game, ...altGameList(song)].map(n => textScore(ans, n, 7)));
 }
 function yearScore(ans, corr) {
   const a = parseInt(ans, 10), c = parseInt(corr, 10);
@@ -273,7 +280,7 @@ const srcKind = u => ytId(u) ? 'YouTube' : /drive\.google\.com/.test(u || '') ? 
 // "Mega Man 2 (NES) Music - Bubble Man Stage" → "Bubble Man Stage"
 const CONSOLE_TAG = /[(\[]\s*(nes|snes|sfc|famicom|super famicom|n64|gc|gamecube|wii u?|switch|gbc?|gba|game ?boy( color| advance)?|n?3?ds|genesis|mega ?drive|md|sms|master system|game ?gear|saturn|dreamcast|psx?\d?|ps ?one|playstation ?\d?|psp|vita|xbox( 360| one)?|pc|dos|arcade|neo ?geo|pc ?engine|turbografx(-16)?|amiga|c64|msx)\s*[)\]]/i;
 const GAME_MARK = /\b(ost|o\.s\.t\.?|soundtrack|sound track|bgm)\b/i;
-const JUNK_PART = /^(extended|hq|hd|high quality|remaster(ed)?|official( audio| video)?|\d+ hours?|loop(ed)?|full|lyrics|music|audio|video|game music|vgm)$/i;
+const JUNK_PART = /^(extended|hq|hd|high quality|remaster(ed)?|official( audio| video)?|\d+ hours?|loop(ed)?|full|lyrics|music|audio|video|game music|vgm|#?\d{1,3}|track\s*#?\d+(\s*\/\s*\d+)?)$/i;   // número solto ou "Track 07/23" = faixa
 // Nomes curtos de console usados no jogo. tag = como aparece no título "(NES)"; wd = nomes no Wikidata; y = ano de lançamento do console
 const CONSOLES = [
   ['NES', 1983, ['nes', 'famicom', 'fc'], ['nintendo entertainment system', 'family computer', 'famicom']],
@@ -346,7 +353,7 @@ function parseTitle(title) {
     game += (game ? (/:/.test(sep) ? ': ' : ' - ') : '') + p;
   });
   game = game.replace(/\[[^\]]*\]|【[^】]*】|\([^)]*\)/g, ' ')
-    .replace(/\b(original|game|video ?game)?\s*(ost|o\.s\.t\.?|soundtrack|sound track|bgm|music|vgm)\b/gi, ' ')
+    .replace(/\b(complete|full|official|original|game|video ?game)?\s*(ost|o\.s\.t\.?|soundtrack|sound track|bgm|music|vgm)\b/gi, ' ')
     .replace(/\s+/g, ' ').replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g, '').trim();
   const m = title.match(CONSOLE_TAG);
   return {song, game, console: m ? consoleByTag(m[1]) : null};
@@ -361,7 +368,7 @@ async function wdFindGame(name) {
   const s = await wdGet('action=wbsearchentities&language=en&type=item&limit=10&search=' + encodeURIComponent(name));
   const ids = (s.search || []).map(x => x.id);
   if (!ids.length) return null;
-  const ents = (await wdGet('action=wbgetentities&props=claims|labels&languages=en|mul&ids=' + ids.join('|'))).entities;
+  const ents = (await wdGet('action=wbgetentities&props=claims|labels|aliases&languages=en|mul&ids=' + ids.join('|'))).entities;
   // primeiro resultado que é um video game (Q7889)
   return ids.map(i => ents[i]).find(e => e && (e.claims.P31 || []).some(c => c.mainsnak.datavalue && c.mainsnak.datavalue.value.id === 'Q7889')) || null;
 }
@@ -401,7 +408,8 @@ async function wdGameInfo(name, titleConsole) {
     else if (labs.some(l => /\b(ms-)?dos\b/.test(l)) && (!year || year < 2000)) cons = 'PC';
     else cons = cons2.length ? cons2[0][0] : known.length ? known[0][0] : nameOf(plats[0]);
   }
-  return {game: wdLabel(g), id: g.id, console: cons, year};
+  const aliases = [...((g.aliases || {}).en || []), ...((g.aliases || {}).mul || [])].map(a => a.value).slice(0, 8);
+  return {game: wdLabel(g), id: g.id, console: cons, year, aliases};
 }
 
 function loadYT() {
@@ -603,7 +611,7 @@ function reveal() {
   const a = {name: $('fName').value, game: $('fGame').value, cons: $('fCons').value, year: $('fYear').value};
   const p = [
     nameScore(a.name, cur),
-    textScore(a.game, cur.game, 7),
+    gameScore(a.game, cur),
     a.cons && norm(a.cons) === norm(cur.console) ? 3 : 0,
     yearScore(a.year, cur.year)
   ];
@@ -670,7 +678,7 @@ let editId = null;
 function drawList() {
   $('list').innerHTML = db.length
     ? `<table><tr><th>Nome</th><th>Jogo</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
-      db.map(s => { const k = srcKind(s.link), al = altList(s); return `<tr><td>${esc(s.name)}${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td>${esc(s.game)}</td><td>${esc(s.console)}</td><td>${esc(s.year)}</td>
+      db.map(s => { const k = srcKind(s.link), al = altList(s); return `<tr><td>${esc(s.name)}${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td>${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}</td><td>${esc(s.console)}</td><td>${esc(s.year)}</td>
       <td>${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
       <td style="white-space:nowrap"><button class="sec" style="padding:6px 10px" onclick="editSong('${s.id}')">Editar</button>
       <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>`; }).join('') + `</table>`
@@ -679,7 +687,7 @@ function drawList() {
 // Ao colar um link do YouTube: lê o título do vídeo (nome da música, jogo, às vezes o console)
 // e completa jogo, console e ano pelo Wikidata. Campos preenchidos assim ficam em amarelo até você mexer.
 let auto = {}, titleFor = null, titleTimer = null;
-const AUTO_FIELDS = ['aName', 'aGame', 'aCons', 'aYear'];
+const AUTO_FIELDS = ['aName', 'aGame', 'aAltGame', 'aCons', 'aYear'];
 // preenche um campo só se estiver vazio ou ainda com o valor automático (nunca apaga o que você digitou)
 function autoFill(id, v) {
   if (v == null || v === '') return;
@@ -712,6 +720,10 @@ async function applyTitle(title) {
   if (titleFor !== id) return;            // o link mudou no meio da busca
   if (!info) { titleHint(title, '<span class="warn">Não encontrei o jogo no Wikidata: confira jogo, console e ano.</span>'); return; }
   autoFill('aGame', info.game);
+  // nomes alternativos: apelidos do Wikidata + o nome do jogo como veio no título do vídeo
+  const gk = canon(info.game), seen = new Set([gk]);
+  const alts = [t.game, ...info.aliases].filter(x => { const k = x && canon(x); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  autoFill('aAltGame', alts.join('; '));
   autoFill('aCons', dbConsole(info.console));
   autoFill('aYear', info.year);
   titleHint(title, `<span class="autotxt">Campos em amarelo preenchidos automaticamente — confira antes de adicionar.</span>
@@ -731,12 +743,12 @@ function fetchTitle() {
 $('aLink').addEventListener('input', () => { clearTimeout(titleTimer); titleTimer = setTimeout(fetchTitle, 400); });
 function clearForm() {
   editId = null; resetAuto(); titleFor = null; $('aTitle').hidden = true;
-  ['aLink', 'aName', 'aAlt', 'aGame', 'aCons', 'aYear', 'aClip'].forEach(i => $(i).value = '');
+  ['aLink', 'aName', 'aAlt', 'aGame', 'aAltGame', 'aCons', 'aYear', 'aClip'].forEach(i => $(i).value = '');
   $('formTitle').textContent = 'Nova música'; $('aSave').textContent = 'ADICIONAR'; $('aCancel').hidden = true;
 }
 $('aSave').onclick = () => {
   const s = {link: $('aLink').value.trim(), name: $('aName').value.trim(), game: $('aGame').value.trim(), console: $('aCons').value.trim(), year: $('aYear').value.trim(), clip: $('aClip').value.trim(),
-    alt: $('aAlt').value.split(';').map(x => x.trim()).filter(Boolean).join('; ')};
+    alt: splitAlt($('aAlt').value).join('; '), altGame: splitAlt($('aAltGame').value).join('; ')};
   if (!s.link || !s.name || !s.game || !s.console || !/^\d{4}$/.test(s.year)) { setAmsg('Preencha todos os campos (ano com 4 dígitos).'); return; }
   if (s.clip && parseTime(s.clip) === null) { setAmsg('Início do trecho inválido. Use 1:30 ou 90 (ou deixe vazio).'); return; }
   setAmsg('');
@@ -777,7 +789,7 @@ $('aTest').onclick = async () => {
 function editSong(id) {
   const s = db.find(x => x.id === id); if (!s) return;
   editId = id; resetAuto(); titleFor = ytId(s.link); $('aTitle').hidden = true;
-  $('aLink').value = s.link; $('aName').value = s.name; $('aGame').value = s.game; $('aCons').value = s.console; $('aYear').value = s.year; $('aClip').value = s.clip || ''; $('aAlt').value = s.alt || '';
+  $('aLink').value = s.link; $('aName').value = s.name; $('aGame').value = s.game; $('aCons').value = s.console; $('aYear').value = s.year; $('aClip').value = s.clip || ''; $('aAlt').value = s.alt || ''; $('aAltGame').value = s.altGame || '';
   $('formTitle').textContent = 'Editando música'; $('aSave').textContent = 'SALVAR ALTERAÇÕES'; $('aCancel').hidden = false;
   window.scrollTo(0, 0);
 }
