@@ -470,12 +470,21 @@ async function prepare(song, forceStart) {
     await ensureYT();
     if (my !== token) throw new Error('stale');
     ytErr = 0;
-    ytp.mute();
-    const w = waitYT(s => s === 1, 20000);
-    ytp.loadVideoById(id);
-    await w;                         // começou a tocar (mudo)
-    ytp.pauseVideo();
-    dur = ytp.getDuration();
+    // Só "carrega sem tocar" (cue): já dá a duração. Não dá play escondido antes do PLAY,
+    // porque alguns vídeos se recusam a tocar assim e a rodada travava (ex.: Aerith's Theme).
+    ytp.cueVideoById(id);
+    dur = await new Promise((res, rej) => {
+      const t0 = Date.now();
+      const done = () => { clearInterval(i); ytSubs = ytSubs.filter(x => x !== f); };
+      const f = st => { if (st === 'err') { done(); rej(new Error('yt' + ytErr)); } };
+      const i = setInterval(() => {
+        if (my !== token) { done(); rej(new Error('stale')); return; }
+        const d = ytp.getDuration && ytp.getDuration();
+        if (d > 0 && ytp.getVideoData().video_id === id) { done(); res(d); }
+        else if (Date.now() - t0 > 15000) { done(); rej(new Error('timeout')); }
+      }, 150);
+      ytSubs.push(f);
+    });
   } else {
     aud.src = song.link;
     await new Promise((res, rej) => { aud.onloadedmetadata = res; aud.onerror = () => rej(new Error('audio')); aud.load(); });
@@ -487,7 +496,7 @@ async function prepare(song, forceStart) {
   const lo = Math.min(dur * 0.03, maxStart), hi = Math.max(lo, Math.min(maxStart, dur * 0.92 - CLIP));
   const st = fixed != null ? Math.min(Math.max(0, fixed), maxStart) : lo + Math.random() * (hi - lo);
   src = {yt: !!id, start: st, dur};
-  rewind();
+  if (!id) rewind();   // no YouTube, o pulo para o trecho acontece no PLAY
   return src;
 }
 function rewind() { // volta ao início do trecho (já deixa carregando)
@@ -507,9 +516,14 @@ function playClip() {
   else { aud.currentTime = src.start; aud.play().catch(() => {}); }
   setPlaying(true);
   let seen = false; // só para depois de ver a posição de fato dentro do trecho
+  let kick = Date.now(), tries = 0;
   poll = setInterval(() => {
     const t = nowPos();
-    if (t < end - 0.5) seen = true;
+    // vídeo empacado sem tocar (estado -1/5/2)? insiste até 3 vezes
+    if (src.yt && !seen && tries < 3 && Date.now() - kick > 2500 && [-1, 2, 5].includes(ytp.getPlayerState())) {
+      tries++; kick = Date.now(); ytp.seekTo(src.start, true); ytp.playVideo();
+    }
+    if (t >= src.start - 0.5 && t < end - 0.5) seen = true;
     if ((seen && t >= end - 0.05) || ended()) { stopAll(); rewind(); }
   }, 50);
   guard = setTimeout(() => { stopAll(); rewind(); }, (CLIP + 20) * 1000); // segurança se travar
