@@ -46,5 +46,645 @@
     "game": "ToeJam & Earl",
     "console": "Mega Drive",
     "year": "1991"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=sDtdt54Fj-A",
+    "name": "Storm Eagle",
+    "game": "Mega Man X",
+    "console": "SNES",
+    "year": "1993",
+    "clip": "",
+    "alt": "",
+    "id": "1797712286479252"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=8w4nvCAx45s",
+    "name": "Overworld",
+    "game": "Super Mario World",
+    "console": "SNES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797712371227868"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=R0ZmM-RJDCQ",
+    "name": "Athletic",
+    "game": "Super Mario World",
+    "console": "SNES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797712385625488"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=L4PxvY2gjP0",
+    "name": "Overworld Theme",
+    "game": "Super Mario Bros.",
+    "console": "NES",
+    "year": "1985",
+    "clip": "",
+    "alt": "",
+    "id": "1797712431788552"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=ox2Fjp9oeAI",
+    "name": "Underworld Theme",
+    "game": "Super Mario Bros.",
+    "console": "NES",
+    "year": "1985",
+    "clip": "",
+    "alt": "",
+    "id": "1797712447696102"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=nKx0Liso6aQ",
+    "name": "Underwater Theme",
+    "game": "Super Mario Bros.",
+    "console": "NES",
+    "year": "1985",
+    "clip": "",
+    "alt": "",
+    "id": "1797712463409657"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=AnMR6SOBa9k",
+    "name": "Tristram",
+    "game": "Diablo",
+    "console": "PC",
+    "year": "1996",
+    "clip": "",
+    "alt": "Tristram village; tristram town; tristram city",
+    "id": "1797712557149202"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=LvytTVeTxCE",
+    "name": "Title Theme",
+    "game": "The Legend of Zelda",
+    "console": "NES",
+    "year": "1986",
+    "clip": "",
+    "alt": "Main Theme",
+    "id": "1797712623523270"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=HSEVaRorxCI",
+    "name": "Kakariko Village",
+    "game": "The Legend of Zelda: A Link to the Past",
+    "console": "SNES",
+    "year": "1991",
+    "clip": "",
+    "alt": "Vila Kakariko",
+    "id": "1797712691982483"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=AnUt3eRGIeE",
+    "name": "Zelda's Lullaby",
+    "game": "The Legend of Zelda: Ocarina of Time",
+    "console": "N64",
+    "year": "1998",
+    "clip": "",
+    "alt": "Zelda's Theme; zelda lullaby; zelda theme",
+    "id": "179771282989128"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=uSX5jVTULP4",
+    "name": "Windmill Hut",
+    "game": "The Legend of Zelda: Ocarina of Time",
+    "console": "N64",
+    "year": "1998",
+    "clip": "",
+    "alt": "Windmill; Song of Storms",
+    "id": "179771288502979"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=U9BcM2ofm_E",
+    "name": "Gerudo Valley",
+    "game": "The Legend of Zelda: Ocarina of Time",
+    "console": "N64",
+    "year": "1998",
+    "clip": "",
+    "alt": "",
+    "id": "1797712912393364"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=WJRoRt155mA",
+    "name": "Dr. Wily's Castle Theme 2",
+    "game": "Mega Man 2",
+    "console": "NES",
+    "year": "1988",
+    "clip": "",
+    "alt": "Dr. Wily's Castle 2; Dr. Wily's Castle; Dr. Wily Castle Theme 2; Dr. Wily Castle 2; Dr Wily's Castle 2; Dr Wily's Castle; Dr Wily Castle Theme 2; Dr Wily Castle 2",
+    "id": "1797713063060130"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=e2oZtvjg5oA",
+    "name": "Bloody Tears",
+    "game": "Castlevania II: Simon's Quest",
+    "console": "NES",
+    "year": "1988",
+    "clip": "",
+    "alt": "",
+    "id": "1797713094808848"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=O04bPRzqEEk",
+    "name": "Jungle Theme",
+    "game": "Contra",
+    "console": "NES",
+    "year": "1988",
+    "clip": "",
+    "alt": "",
+    "id": "1797713156837369"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=u2LF2t4YlBI",
+    "name": "Act 4 Part 2",
+    "game": "Ninja Gaiden",
+    "console": "NES",
+    "year": "1988",
+    "clip": "",
+    "alt": "",
+    "id": "1797713233283778"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=edysejVcK80",
+    "name": "Act I",
+    "game": "Ninja Gaiden II",
+    "console": "NES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797713271645554"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=jB0D3RN3tkU",
+    "name": "Act II Part 2",
+    "game": "Ninja Gaiden II",
+    "console": "NES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797713354708543"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=ZqGLXispP08",
+    "name": "Snake Man Stage",
+    "game": "Mega Man 3",
+    "console": "NES",
+    "year": "1990",
+    "clip": "",
+    "alt": "Snake Man",
+    "id": "1797713412972593"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=wDJbOB1h2EU",
+    "name": "Needle Man Stage",
+    "game": "Mega Man 3",
+    "console": "NES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797713432558710"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=Ok5I0Yp-7fo",
+    "name": "Pharaoh Man Stage",
+    "game": "Mega Man 4",
+    "console": "NES",
+    "year": "1991",
+    "clip": "",
+    "alt": "",
+    "id": "179771345100177"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=FZWDWJNYEhk",
+    "name": "Gyro Man Stage",
+    "game": "Mega Man 5",
+    "console": "NES",
+    "year": "1992",
+    "clip": "",
+    "alt": "",
+    "id": "1797713479486248"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=qTZOil4BFnk",
+    "name": "Freeze Man Stage",
+    "game": "Mega Man 7",
+    "console": "SNES",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "1797713499280300"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=wdvJtSroRSw",
+    "name": "Spark Mandrill",
+    "game": "Mega Man X",
+    "console": "SNES",
+    "year": "1993",
+    "clip": "",
+    "alt": "",
+    "id": "1797713519447436"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=Z4scIuXkUnM",
+    "name": "Morph Moth",
+    "game": "Mega Man X2",
+    "console": "SNES",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "1797713582439924"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=vx2Yq6FZqcM",
+    "name": "Birth Of The People",
+    "game": "ActRaiser",
+    "console": "SNES",
+    "year": "1991",
+    "clip": "",
+    "alt": "",
+    "id": "1797713648786658"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=SJwh3erQlyE",
+    "name": "Title Screen Theme",
+    "game": "Pictionary",
+    "console": "NES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797713709458497"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=-J0H5ah1G7A",
+    "name": "Level 1",
+    "game": "Silver Surfer",
+    "console": "NES",
+    "year": "1990",
+    "clip": "",
+    "alt": "Stage 1; Fase 1",
+    "id": "1797713767400751"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=tVUYyVfydqY",
+    "name": "Brinstar",
+    "game": "Super Metroid",
+    "console": "SNES",
+    "year": "1994",
+    "clip": "",
+    "alt": "Jungle floor; green floor; brinstar green floor; brinstar jungle floor",
+    "id": "1797713848836536"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=j9j0oinD6xE",
+    "name": "Norfair",
+    "game": "Super Metroid",
+    "console": "SNES",
+    "year": "1994",
+    "clip": "",
+    "alt": "Ridley's Lair; Ridley; Norfair Ridley; Norfair Ridley's Lair",
+    "id": "1797713897988880"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=G-i8HYi1QH0",
+    "name": "Green Hill Zone",
+    "game": "Sonic the Hedgehog",
+    "console": "Mega Drive",
+    "year": "1991",
+    "clip": "",
+    "alt": "",
+    "id": "179771397977921"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=LWdhufzxQRA",
+    "name": "Emerald Hill Zone",
+    "game": "Sonic the Hedgehog 2",
+    "console": "Mega Drive",
+    "year": "1992",
+    "clip": "",
+    "alt": "",
+    "id": "17977140074080"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=SrCgjGnlQRQ",
+    "name": "Chemical Plant Zone",
+    "game": "Sonic the Hedgehog 2",
+    "console": "Mega Drive",
+    "year": "1992",
+    "clip": "",
+    "alt": "",
+    "id": "1797714030723770"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=KC-B3Q0cRrY",
+    "name": "Go Straight",
+    "game": "Streets of Rage 2",
+    "console": "Mega Drive",
+    "year": "1992",
+    "clip": "",
+    "alt": "Stage 1; Stage 1-1",
+    "id": "1797714093416620"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=yln1vew2mFs",
+    "name": "Fighting In The Street",
+    "game": "Streets of Rage",
+    "console": "Mega Drive",
+    "year": "1991",
+    "clip": "",
+    "alt": "",
+    "id": "1797714141271231"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=ptrZAng0kwU",
+    "name": "Military on the Max-Power",
+    "game": "Gunstar Heroes",
+    "console": "Mega Drive",
+    "year": "1993",
+    "clip": "",
+    "alt": "Stage 1",
+    "id": "179771418004863"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=tMt4MqZO098",
+    "name": "Intro Theme",
+    "game": "Prince of Persia",
+    "console": "PC",
+    "year": "1990",
+    "clip": "",
+    "alt": "Main Theme; Title Theme; Title Screen; Intro Screen",
+    "id": "1797714296596105"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=aTJLT7dHje8",
+    "name": "Forest",
+    "game": "Castle of Illusion",
+    "console": "Mega Drive",
+    "year": "1990",
+    "clip": "",
+    "alt": "Enchanted Forest",
+    "id": "1797714407601850"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=JiMmZYx-eXA",
+    "name": "Frog's Theme",
+    "game": "Chrono Trigger",
+    "console": "SNES",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "1797714507959210"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=8ksnA3Qjx5Q",
+    "name": "The Decisive Battle",
+    "game": "Final Fantasy VI",
+    "console": "SNES",
+    "year": "1994",
+    "clip": "",
+    "alt": "",
+    "id": "1797714563851703"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=g6UgxJtHIVY",
+    "name": "Dancing Mad",
+    "game": "Final Fantasy VI",
+    "console": "SNES",
+    "year": "1994",
+    "clip": "",
+    "alt": "",
+    "id": "1797714588360609"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=1XM8ReW9NvA",
+    "name": "Aquatic Ambience",
+    "game": "Donkey Kong Country",
+    "console": "SNES",
+    "year": "1994",
+    "clip": "",
+    "alt": "",
+    "id": "1797714644758227"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=mdPlcKg-qFs",
+    "name": "Stickerbrush Symphony",
+    "game": "Donkey Kong Country 2",
+    "console": "SNES",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "1797714688867391"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=LHhjnJP0VCo",
+    "name": "Big Blue",
+    "game": "F-Zero",
+    "console": "SNES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797714715209969"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=QxU0eHnQjo8",
+    "name": "Mute City",
+    "game": "F-Zero",
+    "console": "SNES",
+    "year": "1990",
+    "clip": "",
+    "alt": "",
+    "id": "1797714735231870"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=K5xdue7GFcc",
+    "name": "Rainbow Road",
+    "game": "Mario Kart 64",
+    "console": "N64",
+    "year": "1996",
+    "clip": "",
+    "alt": "",
+    "id": "1797714760259218"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=oKJ2EZnnZRE",
+    "name": "Athletic",
+    "game": "Yoshi's Island",
+    "console": "SNES",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "1797714798272333"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=DTpksvCC-hg",
+    "name": "Flower Garden",
+    "game": "Yoshi's Island",
+    "console": "SNES",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "179771481681847"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=oBD3FO6ozXc",
+    "name": "Corneria",
+    "game": "Star Fox",
+    "console": "SNES",
+    "year": "1993",
+    "clip": "",
+    "alt": "",
+    "id": "1797714841866158"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=FEdbR0jnfvQ",
+    "name": "Guile Theme",
+    "game": "Street Fighter 2",
+    "console": "Arcade",
+    "year": "1991",
+    "clip": "",
+    "alt": "",
+    "id": "1797714917568763"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=W5rnm4rwSL4",
+    "name": "Vega Theme",
+    "game": "Street Fighter 2",
+    "console": "Arcade",
+    "year": "1991",
+    "clip": "",
+    "alt": "Balrog Theme",
+    "id": "1797714950724816"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=Zqa2mgjbOIM",
+    "name": "Dire, Dire Docks",
+    "game": "Super Mario 64",
+    "console": "N64",
+    "year": "1996",
+    "clip": "",
+    "alt": "",
+    "id": "1797714977816550"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=IlzflkN7g-U",
+    "name": "Spiral Mountain",
+    "game": "Banjo Kazooie",
+    "console": "N64",
+    "year": "1998",
+    "clip": "",
+    "alt": "",
+    "id": "1797715035188717"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=8psz4O8qPvo",
+    "name": "Watch",
+    "game": "GoldenEye 007",
+    "console": "N64",
+    "year": "1997",
+    "clip": "",
+    "alt": "Pause theme; pause menu theme",
+    "id": "1797715087155550"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=mYdf0yqK_Fc",
+    "name": "One-Winged Angel",
+    "game": "Final Fantasy VII",
+    "console": "PlayStation",
+    "year": "1997",
+    "clip": "",
+    "alt": "",
+    "id": "179771512308825"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=40BZyMdDG4s",
+    "name": "Scars of Time",
+    "game": "Chrono Cross",
+    "console": "PlayStation",
+    "year": "2000",
+    "clip": "",
+    "alt": "",
+    "id": "1797715181670642"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=dh1qqLbuBww",
+    "name": "Dracula's Castle",
+    "game": "Castlevania: Symphony of the Night",
+    "console": "PlayStation",
+    "year": "1997",
+    "clip": "",
+    "alt": "",
+    "id": "1797715216497255"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=0BSwW9T4W2w",
+    "name": "Wood Carving Partita",
+    "game": "Castlevania: Symphony of the Night",
+    "console": "PlayStation",
+    "year": "1997",
+    "clip": "",
+    "alt": "",
+    "id": "1797715265586339"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=BSsfjHCFosw",
+    "name": "At Doom's Gate",
+    "game": "Doom",
+    "console": "PC",
+    "year": "1993",
+    "clip": "",
+    "alt": "E1M1",
+    "id": "179771533417712"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=e3YzmjmAGoI",
+    "name": "Hell March",
+    "game": "Command & Conquer: Red Alert",
+    "console": "PC",
+    "year": "1996",
+    "clip": "",
+    "alt": "",
+    "id": "1797715418539558"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=mD4GbGmvNRc",
+    "name": "Terran Theme 1",
+    "game": "StarCraft",
+    "console": "PC",
+    "year": "1998",
+    "clip": "",
+    "alt": "",
+    "id": "1797715448153972"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=jrbN2y5r-vU",
+    "name": "Zerg Theme 1",
+    "game": "StarCraft",
+    "console": "PC",
+    "year": "1998",
+    "clip": "",
+    "alt": "",
+    "id": "1797715483516351"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=5e0Qelqp-Cc",
+    "name": "Baba Yetu",
+    "game": "Civilization IV",
+    "console": "PC",
+    "year": "2005",
+    "clip": "",
+    "alt": "Title Screen; title theme; opening screen; opening theme",
+    "id": "179771556159526"
+  },
+  {
+    "link": "https://www.youtube.com/watch?v=5BfukC50chM",
+    "name": "Human 1",
+    "game": "Warcraft II",
+    "console": "PC",
+    "year": "1995",
+    "clip": "",
+    "alt": "",
+    "id": "1797715628646581"
   }
 ]
