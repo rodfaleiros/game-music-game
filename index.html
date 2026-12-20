@@ -772,7 +772,9 @@ function combo(id, getOptions, onPick) {
   // Só escolhe num toque/clique de verdade: arrastar o dedo rola a lista sem escolher nada.
   // (mousedown com preventDefault mantém o foco no campo, para a lista não fechar antes do clique)
   ul.addEventListener('mousedown', e => e.preventDefault());
+  // preventDefault: a lista fica dentro do <label>, e sem isso o clique "atravessa" para o campo e reabre a lista
   ul.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
     const li = e.target.closest('li[data-i]'); if (li) pick(+li.dataset.i);
   });
   inp.addEventListener('blur', () => {
