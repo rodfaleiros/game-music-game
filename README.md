@@ -6,9 +6,13 @@ Ouça um trecho de 10 segundos (até 3 vezes) e responda: nome da música, jogo,
 **Jogar:** https://rodfaleiros.github.io/game-music-game/
 
 ## Como funciona
-- 6 rodadas, alternando PLAYER 1 e PLAYER 2.
-- Pontuação por rodada (máx. 28): nome 10, jogo 7, console 3, ano 8.
-- Erros de digitação, maiúsculas, acentos, numerais romanos e "&/and" são tolerados.
+- 6 rodadas, alternando PLAYER 1 e PLAYER 2. No começo, escolha o modo: **EASY** ou **HARD**.
+- **HARD** (digitar): nome 10, jogo 7, console 3, ano 8, compositor 10 (máx. 38 por rodada).
+  Erros de digitação, maiúsculas, acentos, numerais romanos e "&/and" são tolerados.
+- **EASY** (escolher nas listas, com autocompletar): console → jogo → música → ano → compositor.
+  Cada acerto vale 5; jogo errado mas da mesma franquia vale 2; ano até 8 (máx. 28 por rodada).
+- Compositor: se o jogo tem vários, acertar qualquer um vale.
+- No celular (Android), a tela de bloqueio mostra "Música misteriosa" em vez do título do vídeo.
 
 ## Banco de músicas
 As músicas ficam em `musicas.json`. Para atualizar: edite no modo admin do jogo,

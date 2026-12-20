@@ -6,7 +6,9 @@
     "game": "Mega Man 2",
     "console": "NES",
     "year": "1988",
-    "altGame": "Megaman 2; Rockman 2; MM2"
+    "altGame": "Megaman 2; Rockman 2; MM2",
+    "composer": "Takashi Tateishi",
+    "franchise": "Mega Man"
   },
   {
     "id": "yt-KF32DRg9opA",
@@ -15,7 +17,8 @@
     "game": "DuckTales",
     "console": "NES",
     "year": "1989",
-    "altGame": "Duck Tales"
+    "altGame": "Duck Tales",
+    "composer": "Hiroshige Tonomura"
   },
   {
     "id": "yt-BXo3DrXHY8w",
@@ -23,7 +26,9 @@
     "name": "Corridors of Time",
     "game": "Chrono Trigger",
     "console": "SNES",
-    "year": "1995"
+    "year": "1995",
+    "composer": "Yasunori Mitsuda; Nobuo Uematsu; Noriko Matsueda",
+    "franchise": "Chrono"
   },
   {
     "id": "yt-iqMbmkUpihA",
@@ -32,7 +37,9 @@
     "game": "Final Fantasy VII",
     "console": "PlayStation",
     "year": "1997",
-    "altGame": "FF7; FFVII"
+    "altGame": "FF7; FFVII",
+    "composer": "Nobuo Uematsu",
+    "franchise": "Final Fantasy"
   },
   {
     "id": "yt-yP9qvD5NiEk",
@@ -40,7 +47,8 @@
     "name": "Steady Pulse",
     "game": "Theme Hospital",
     "console": "PC",
-    "year": "1997"
+    "year": "1997",
+    "composer": "Russell Shaw; Adrian Moore"
   },
   {
     "id": "yt-301acFz0a_A",
@@ -48,7 +56,8 @@
     "name": "ToeJam Jammin'",
     "game": "ToeJam & Earl",
     "console": "Mega Drive",
-    "year": "1991"
+    "year": "1991",
+    "composer": "John Baker"
   },
   {
     "link": "https://www.youtube.com/watch?v=sDtdt54Fj-A",
@@ -59,7 +68,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman X; Rockman X; MMX",
-    "id": "1797712286479252"
+    "id": "1797712286479252",
+    "composer": "Setsuo Yamamoto; Makoto Tomozawa; Yuki Iwai; Yuko Takehara; Toshihiko Horiyama",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=8w4nvCAx45s",
@@ -70,7 +81,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario Bros. 4; Super Mario Bros. 4: Super Mario World; SMW",
-    "id": "1797712371227868"
+    "id": "1797712371227868",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=R0ZmM-RJDCQ",
@@ -81,7 +94,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario Bros. 4; Super Mario Bros. 4: Super Mario World; SMW",
-    "id": "1797712385625488"
+    "id": "1797712385625488",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=L4PxvY2gjP0",
@@ -92,7 +107,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario Brothers; SMB; Super Mario Bros. 1",
-    "id": "1797712431788552"
+    "id": "1797712431788552",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=ox2Fjp9oeAI",
@@ -103,7 +120,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario Brothers; SMB; Super Mario Bros. 1",
-    "id": "1797712447696102"
+    "id": "1797712447696102",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=nKx0Liso6aQ",
@@ -114,7 +133,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario Brothers; SMB; Super Mario Bros. 1",
-    "id": "1797712463409657"
+    "id": "1797712463409657",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=AnMR6SOBa9k",
@@ -125,7 +146,8 @@
     "clip": "",
     "alt": "Tristram village; tristram town; tristram city",
     "altGame": "Diablo 1",
-    "id": "1797712557149202"
+    "id": "1797712557149202",
+    "composer": "Matt Uelmen"
   },
   {
     "link": "https://www.youtube.com/watch?v=LvytTVeTxCE",
@@ -136,7 +158,9 @@
     "clip": "",
     "alt": "Main Theme",
     "altGame": "Legend of Zelda; Zelda; Zelda 1",
-    "id": "1797712623523270"
+    "id": "1797712623523270",
+    "composer": "Koji Kondo",
+    "franchise": "Zelda"
   },
   {
     "link": "https://www.youtube.com/watch?v=HSEVaRorxCI",
@@ -147,7 +171,9 @@
     "clip": "",
     "alt": "Vila Kakariko",
     "altGame": "A Link to the Past; Zelda: A Link to the Past; Legend of Zelda: A Link to the Past; ALttP; Zelda 3",
-    "id": "1797712691982483"
+    "id": "1797712691982483",
+    "composer": "Koji Kondo",
+    "franchise": "Zelda"
   },
   {
     "link": "https://www.youtube.com/watch?v=AnUt3eRGIeE",
@@ -158,7 +184,9 @@
     "clip": "",
     "alt": "Zelda's Theme; zelda lullaby; zelda theme",
     "altGame": "Ocarina of Time; Zelda: Ocarina of Time; Legend of Zelda: Ocarina of Time; OoT; Zelda OoT; Zelda 64",
-    "id": "179771282989128"
+    "id": "179771282989128",
+    "composer": "Koji Kondo",
+    "franchise": "Zelda"
   },
   {
     "link": "https://www.youtube.com/watch?v=uSX5jVTULP4",
@@ -169,7 +197,9 @@
     "clip": "",
     "alt": "Windmill; Song of Storms",
     "altGame": "Ocarina of Time; Zelda: Ocarina of Time; Legend of Zelda: Ocarina of Time; OoT; Zelda OoT; Zelda 64",
-    "id": "179771288502979"
+    "id": "179771288502979",
+    "composer": "Koji Kondo",
+    "franchise": "Zelda"
   },
   {
     "link": "https://www.youtube.com/watch?v=U9BcM2ofm_E",
@@ -180,7 +210,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Ocarina of Time; Zelda: Ocarina of Time; Legend of Zelda: Ocarina of Time; OoT; Zelda OoT; Zelda 64",
-    "id": "1797712912393364"
+    "id": "1797712912393364",
+    "composer": "Koji Kondo",
+    "franchise": "Zelda"
   },
   {
     "link": "https://www.youtube.com/watch?v=WJRoRt155mA",
@@ -191,7 +223,9 @@
     "clip": "",
     "alt": "Dr. Wily's Castle 2; Dr. Wily's Castle; Dr. Wily Castle Theme 2; Dr. Wily Castle 2; Dr Wily's Castle 2; Dr Wily's Castle; Dr Wily Castle Theme 2; Dr Wily Castle 2",
     "altGame": "Megaman 2; Rockman 2; MM2",
-    "id": "1797713063060130"
+    "id": "1797713063060130",
+    "composer": "Takashi Tateishi",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=e2oZtvjg5oA",
@@ -202,7 +236,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Castlevania II; Simon's Quest",
-    "id": "1797713094808848"
+    "id": "1797713094808848",
+    "composer": "Kenichi Matsubara; Satoe Terashima; Kouji Murata",
+    "franchise": "Castlevania"
   },
   {
     "link": "https://www.youtube.com/watch?v=O04bPRzqEEk",
@@ -213,7 +249,8 @@
     "clip": "",
     "alt": "",
     "altGame": "Probotector",
-    "id": "1797713156837369"
+    "id": "1797713156837369",
+    "composer": "Hidenori Maezawa; Kiyohiro Sada; Kazuki Muraoka"
   },
   {
     "link": "https://www.youtube.com/watch?v=u2LF2t4YlBI",
@@ -224,7 +261,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Shadow Warriors; Ninja Ryukenden",
-    "id": "1797713233283778"
+    "id": "1797713233283778",
+    "composer": "Keiji Yamagishi; Ryuichi Nitta",
+    "franchise": "Ninja Gaiden"
   },
   {
     "link": "https://www.youtube.com/watch?v=edysejVcK80",
@@ -235,7 +274,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Ninja Gaiden II: The Dark Sword of Chaos; Shadow Warriors II; Ninja Ryukenden II",
-    "id": "1797713271645554"
+    "id": "1797713271645554",
+    "composer": "Ryuichi Nitta; Mayuko Okamura",
+    "franchise": "Ninja Gaiden"
   },
   {
     "link": "https://www.youtube.com/watch?v=jB0D3RN3tkU",
@@ -246,7 +287,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Ninja Gaiden II: The Dark Sword of Chaos; Shadow Warriors II; Ninja Ryukenden II",
-    "id": "1797713354708543"
+    "id": "1797713354708543",
+    "composer": "Ryuichi Nitta; Mayuko Okamura",
+    "franchise": "Ninja Gaiden"
   },
   {
     "link": "https://www.youtube.com/watch?v=ZqGLXispP08",
@@ -257,7 +300,9 @@
     "clip": "",
     "alt": "Snake Man",
     "altGame": "Megaman 3; Rockman 3; MM3",
-    "id": "1797713412972593"
+    "id": "1797713412972593",
+    "composer": "Yasuaki Fujita; Harumi Fujita",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=wDJbOB1h2EU",
@@ -268,7 +313,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman 3; Rockman 3; MM3",
-    "id": "1797713432558710"
+    "id": "1797713432558710",
+    "composer": "Yasuaki Fujita; Harumi Fujita",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=Ok5I0Yp-7fo",
@@ -279,7 +326,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman 4; Rockman 4; MM4",
-    "id": "179771345100177"
+    "id": "179771345100177",
+    "composer": "Minae Fujii; Yasuaki Fujita",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=FZWDWJNYEhk",
@@ -290,7 +339,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman 5; Rockman 5; MM5",
-    "id": "1797713479486248"
+    "id": "1797713479486248",
+    "composer": "Mari Yamaguchi",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=qTZOil4BFnk",
@@ -301,7 +352,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman 7; Rockman 7; MM7",
-    "id": "1797713499280300"
+    "id": "1797713499280300",
+    "composer": "Toshihiko Horiyama; Yuko Takehara; Makoto Tomozawa",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=wdvJtSroRSw",
@@ -312,7 +365,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman X; Rockman X; MMX",
-    "id": "1797713519447436"
+    "id": "1797713519447436",
+    "composer": "Setsuo Yamamoto; Makoto Tomozawa; Yuki Iwai; Yuko Takehara; Toshihiko Horiyama",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=Z4scIuXkUnM",
@@ -323,7 +378,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman X2; Rockman X2; MMX2",
-    "id": "1797713582439924"
+    "id": "1797713582439924",
+    "composer": "Yuki Iwai",
+    "franchise": "Mega Man"
   },
   {
     "link": "https://www.youtube.com/watch?v=vx2Yq6FZqcM",
@@ -334,7 +391,8 @@
     "clip": "",
     "alt": "",
     "altGame": "Act Raiser",
-    "id": "1797713648786658"
+    "id": "1797713648786658",
+    "composer": "Yuzo Koshiro"
   },
   {
     "link": "https://www.youtube.com/watch?v=SJwh3erQlyE",
@@ -345,7 +403,8 @@
     "clip": "",
     "alt": "",
     "altGame": "Pictionary: The Game of Video Quick Draw",
-    "id": "1797713709458497"
+    "id": "1797713709458497",
+    "composer": "Tim Follin"
   },
   {
     "link": "https://www.youtube.com/watch?v=-J0H5ah1G7A",
@@ -355,7 +414,8 @@
     "year": "1990",
     "clip": "",
     "alt": "Stage 1; Fase 1",
-    "id": "1797713767400751"
+    "id": "1797713767400751",
+    "composer": "Tim Follin; Geoff Follin"
   },
   {
     "link": "https://www.youtube.com/watch?v=tVUYyVfydqY",
@@ -366,7 +426,8 @@
     "clip": "",
     "alt": "Jungle floor; green floor; brinstar green floor; brinstar jungle floor",
     "altGame": "Metroid 3",
-    "id": "1797713848836536"
+    "id": "1797713848836536",
+    "composer": "Kenji Yamamoto; Minako Hamano"
   },
   {
     "link": "https://www.youtube.com/watch?v=j9j0oinD6xE",
@@ -377,7 +438,8 @@
     "clip": "",
     "alt": "Ridley's Lair; Ridley; Norfair Ridley; Norfair Ridley's Lair",
     "altGame": "Metroid 3",
-    "id": "1797713897988880"
+    "id": "1797713897988880",
+    "composer": "Kenji Yamamoto; Minako Hamano"
   },
   {
     "link": "https://www.youtube.com/watch?v=G-i8HYi1QH0",
@@ -388,7 +450,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Sonic; Sonic 1; Sonic the Hedgehog 1",
-    "id": "179771397977921"
+    "id": "179771397977921",
+    "composer": "Masato Nakamura",
+    "franchise": "Sonic"
   },
   {
     "link": "https://www.youtube.com/watch?v=LWdhufzxQRA",
@@ -399,7 +463,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Sonic 2",
-    "id": "17977140074080"
+    "id": "17977140074080",
+    "composer": "Masato Nakamura",
+    "franchise": "Sonic"
   },
   {
     "link": "https://www.youtube.com/watch?v=SrCgjGnlQRQ",
@@ -410,7 +476,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Sonic 2",
-    "id": "1797714030723770"
+    "id": "1797714030723770",
+    "composer": "Masato Nakamura",
+    "franchise": "Sonic"
   },
   {
     "link": "https://www.youtube.com/watch?v=KC-B3Q0cRrY",
@@ -421,7 +489,9 @@
     "clip": "",
     "alt": "Stage 1; Stage 1-1",
     "altGame": "Bare Knuckle II; SoR2",
-    "id": "1797714093416620"
+    "id": "1797714093416620",
+    "composer": "Yuzo Koshiro; Motohiro Kawashima",
+    "franchise": "Streets of Rage"
   },
   {
     "link": "https://www.youtube.com/watch?v=yln1vew2mFs",
@@ -432,7 +502,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Streets of Rage 1; Bare Knuckle; SoR",
-    "id": "1797714141271231"
+    "id": "1797714141271231",
+    "composer": "Yuzo Koshiro",
+    "franchise": "Streets of Rage"
   },
   {
     "link": "https://www.youtube.com/watch?v=ptrZAng0kwU",
@@ -442,7 +514,8 @@
     "year": "1993",
     "clip": "",
     "alt": "Stage 1",
-    "id": "179771418004863"
+    "id": "179771418004863",
+    "composer": "Norio Hanzawa"
   },
   {
     "link": "https://www.youtube.com/watch?v=tMt4MqZO098",
@@ -452,7 +525,8 @@
     "year": "1990",
     "clip": "",
     "alt": "Main Theme; Title Theme; Title Screen; Intro Screen",
-    "id": "1797714296596105"
+    "id": "1797714296596105",
+    "composer": "Francis Mechner"
   },
   {
     "link": "https://www.youtube.com/watch?v=aTJLT7dHje8",
@@ -463,7 +537,8 @@
     "clip": "",
     "alt": "Enchanted Forest",
     "altGame": "Castle of Illusion Starring Mickey Mouse",
-    "id": "1797714407601850"
+    "id": "1797714407601850",
+    "composer": "Shigenori Kamiya; Tokuhiko Uwabo"
   },
   {
     "link": "https://www.youtube.com/watch?v=JiMmZYx-eXA",
@@ -473,7 +548,9 @@
     "year": "1995",
     "clip": "",
     "alt": "",
-    "id": "1797714507959210"
+    "id": "1797714507959210",
+    "composer": "Yasunori Mitsuda; Nobuo Uematsu; Noriko Matsueda",
+    "franchise": "Chrono"
   },
   {
     "link": "https://www.youtube.com/watch?v=8ksnA3Qjx5Q",
@@ -484,7 +561,9 @@
     "clip": "",
     "alt": "",
     "altGame": "FF6; FFVI; Final Fantasy III; FF3",
-    "id": "1797714563851703"
+    "id": "1797714563851703",
+    "composer": "Nobuo Uematsu",
+    "franchise": "Final Fantasy"
   },
   {
     "link": "https://www.youtube.com/watch?v=g6UgxJtHIVY",
@@ -495,7 +574,9 @@
     "clip": "",
     "alt": "",
     "altGame": "FF6; FFVI; Final Fantasy III; FF3",
-    "id": "1797714588360609"
+    "id": "1797714588360609",
+    "composer": "Nobuo Uematsu",
+    "franchise": "Final Fantasy"
   },
   {
     "link": "https://www.youtube.com/watch?v=1XM8ReW9NvA",
@@ -506,7 +587,9 @@
     "clip": "",
     "alt": "",
     "altGame": "DKC; Super Donkey Kong",
-    "id": "1797714644758227"
+    "id": "1797714644758227",
+    "composer": "David Wise; Eveline Novakovic; Robin Beanland",
+    "franchise": "Donkey Kong"
   },
   {
     "link": "https://www.youtube.com/watch?v=mdPlcKg-qFs",
@@ -517,7 +600,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Donkey Kong Country 2: Diddy's Kong Quest; Diddy's Kong Quest; DKC2; Super Donkey Kong 2",
-    "id": "1797714688867391"
+    "id": "1797714688867391",
+    "composer": "David Wise",
+    "franchise": "Donkey Kong"
   },
   {
     "link": "https://www.youtube.com/watch?v=LHhjnJP0VCo",
@@ -527,7 +612,8 @@
     "year": "1990",
     "clip": "",
     "alt": "",
-    "id": "1797714715209969"
+    "id": "1797714715209969",
+    "composer": "Yumiko Kanki; Naoto Ishida"
   },
   {
     "link": "https://www.youtube.com/watch?v=QxU0eHnQjo8",
@@ -537,7 +623,8 @@
     "year": "1990",
     "clip": "",
     "alt": "",
-    "id": "1797714735231870"
+    "id": "1797714735231870",
+    "composer": "Yumiko Kanki; Naoto Ishida"
   },
   {
     "link": "https://www.youtube.com/watch?v=K5xdue7GFcc",
@@ -548,7 +635,9 @@
     "clip": "",
     "alt": "",
     "altGame": "MK64",
-    "id": "1797714760259218"
+    "id": "1797714760259218",
+    "composer": "Kenta Nagata",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=oKJ2EZnnZRE",
@@ -559,7 +648,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario World 2: Yoshi's Island; Super Mario World 2; SMW2",
-    "id": "1797714798272333"
+    "id": "1797714798272333",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=DTpksvCC-hg",
@@ -570,7 +661,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Super Mario World 2: Yoshi's Island; Super Mario World 2; SMW2",
-    "id": "179771481681847"
+    "id": "179771481681847",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=oBD3FO6ozXc",
@@ -581,29 +674,32 @@
     "clip": "",
     "alt": "",
     "altGame": "Starwing",
-    "id": "1797714841866158"
+    "id": "1797714841866158",
+    "composer": "Hajime Hirasawa"
   },
   {
     "link": "https://www.youtube.com/watch?v=FEdbR0jnfvQ",
     "name": "Guile Theme",
-    "game": "Street Fighter 2",
+    "game": "Street Fighter II",
     "console": "Arcade",
     "year": "1991",
     "clip": "",
     "alt": "",
     "altGame": "Street Fighter II: The World Warrior; SF2",
-    "id": "1797714917568763"
+    "id": "1797714917568763",
+    "composer": "Yoko Shimomura; Isao Abe"
   },
   {
     "link": "https://www.youtube.com/watch?v=W5rnm4rwSL4",
     "name": "Vega Theme",
-    "game": "Street Fighter 2",
+    "game": "Street Fighter II",
     "console": "Arcade",
     "year": "1991",
     "clip": "",
     "alt": "Balrog Theme",
     "altGame": "Street Fighter II: The World Warrior; SF2",
-    "id": "1797714950724816"
+    "id": "1797714950724816",
+    "composer": "Yoko Shimomura; Isao Abe"
   },
   {
     "link": "https://www.youtube.com/watch?v=Zqa2mgjbOIM",
@@ -614,7 +710,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Mario 64; SM64",
-    "id": "1797714977816550"
+    "id": "1797714977816550",
+    "composer": "Koji Kondo",
+    "franchise": "Super Mario"
   },
   {
     "link": "https://www.youtube.com/watch?v=IlzflkN7g-U",
@@ -624,7 +722,8 @@
     "year": "1998",
     "clip": "",
     "alt": "",
-    "id": "1797715035188717"
+    "id": "1797715035188717",
+    "composer": "Grant Kirkhope"
   },
   {
     "link": "https://www.youtube.com/watch?v=8psz4O8qPvo",
@@ -635,7 +734,8 @@
     "clip": "",
     "alt": "Pause theme; pause menu theme",
     "altGame": "GoldenEye; 007 GoldenEye",
-    "id": "1797715087155550"
+    "id": "1797715087155550",
+    "composer": "Graeme Norgate; Grant Kirkhope; Robin Beanland"
   },
   {
     "link": "https://www.youtube.com/watch?v=mYdf0yqK_Fc",
@@ -646,7 +746,9 @@
     "clip": "",
     "alt": "",
     "altGame": "FF7; FFVII",
-    "id": "179771512308825"
+    "id": "179771512308825",
+    "composer": "Nobuo Uematsu",
+    "franchise": "Final Fantasy"
   },
   {
     "link": "https://www.youtube.com/watch?v=40BZyMdDG4s",
@@ -656,7 +758,9 @@
     "year": "2000",
     "clip": "",
     "alt": "",
-    "id": "1797715181670642"
+    "id": "1797715181670642",
+    "composer": "Yasunori Mitsuda",
+    "franchise": "Chrono"
   },
   {
     "link": "https://www.youtube.com/watch?v=dh1qqLbuBww",
@@ -667,7 +771,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Symphony of the Night; SotN; Castlevania SotN",
-    "id": "1797715216497255"
+    "id": "1797715216497255",
+    "composer": "Michiru Yamane",
+    "franchise": "Castlevania"
   },
   {
     "link": "https://www.youtube.com/watch?v=0BSwW9T4W2w",
@@ -678,7 +784,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Symphony of the Night; SotN; Castlevania SotN",
-    "id": "1797715265586339"
+    "id": "1797715265586339",
+    "composer": "Michiru Yamane",
+    "franchise": "Castlevania"
   },
   {
     "link": "https://www.youtube.com/watch?v=BSsfjHCFosw",
@@ -689,7 +797,8 @@
     "clip": "",
     "alt": "E1M1",
     "altGame": "Doom 1",
-    "id": "179771533417712"
+    "id": "179771533417712",
+    "composer": "Bobby Prince"
   },
   {
     "link": "https://www.youtube.com/watch?v=e3YzmjmAGoI",
@@ -700,7 +809,8 @@
     "clip": "",
     "alt": "",
     "altGame": "Red Alert; C&C Red Alert; Red Alert 1",
-    "id": "1797715418539558"
+    "id": "1797715418539558",
+    "composer": "Frank Klepacki"
   },
   {
     "link": "https://www.youtube.com/watch?v=mD4GbGmvNRc",
@@ -711,7 +821,8 @@
     "clip": "",
     "alt": "",
     "altGame": "StarCraft 1",
-    "id": "1797715448153972"
+    "id": "1797715448153972",
+    "composer": "Derek Duke; Jason Hayes; Glenn Stafford; Tracy W. Bush"
   },
   {
     "link": "https://www.youtube.com/watch?v=jrbN2y5r-vU",
@@ -722,7 +833,8 @@
     "clip": "",
     "alt": "",
     "altGame": "StarCraft 1",
-    "id": "1797715483516351"
+    "id": "1797715483516351",
+    "composer": "Derek Duke; Jason Hayes; Glenn Stafford; Tracy W. Bush"
   },
   {
     "link": "https://www.youtube.com/watch?v=5e0Qelqp-Cc",
@@ -733,7 +845,8 @@
     "clip": "",
     "alt": "Title Screen; title theme; opening screen; opening theme",
     "altGame": "Civ IV; Sid Meier's Civilization IV",
-    "id": "179771556159526"
+    "id": "179771556159526",
+    "composer": "Christopher Tin; Jeff Briggs"
   },
   {
     "link": "https://www.youtube.com/watch?v=5BfukC50chM",
@@ -744,6 +857,7 @@
     "clip": "",
     "alt": "",
     "altGame": "Warcraft II: Tides of Darkness; Tides of Darkness; WC2",
-    "id": "1797715628646581"
+    "id": "1797715628646581",
+    "composer": "Glenn Stafford"
   }
 ]

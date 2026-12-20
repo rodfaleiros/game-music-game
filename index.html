@@ -56,6 +56,58 @@ input.auto{border-color:#f5c542;background:#2a2716}
 .autotxt{color:#f5c542}
 .warn{color:var(--bad)}
 [hidden]{display:none!important}
+/* modo de jogo */
+.modes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.modes button{font-size:clamp(34px,9vw,52px);padding:16px 44px;min-width:200px}
+.modes small{display:block;font-size:20px;opacity:.8}
+button.easy{background:#2e9e5b}
+button.hard{background:#c0392b}
+.modehint{text-align:center;color:var(--mut);font-size:14px;margin-top:-8px}
+/* lista de opções com autocompletar (modo EASY) */
+.combo{position:relative}
+.combo input{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+.combo ul{position:absolute;z-index:30;left:0;right:0;top:100%;max-height:260px;overflow-y:auto;margin:4px 0 0;padding:4px 0;list-style:none;
+  background:#26263b;border:1px solid #4a4a6a;border-radius:8px;box-shadow:0 8px 24px #0008}
+.combo li{padding:10px 12px;cursor:pointer;color:var(--tx);font-size:16px;line-height:1.3}
+.combo li.on{background:var(--ac);color:#fff}
+.combo li.none{color:var(--mut);cursor:default}
+.combo li b{color:#f5c542;font-weight:700}
+.combo li.on b{color:#fff}
+td,th{overflow-wrap:anywhere}
+.short{display:none}
+/* celular: nada pode ficar mais largo que a tela */
+@media (max-width:600px){
+  main{padding:8px 10px 50px}
+  .card{padding:12px}
+  h2{font-size:28px}
+  table{font-size:13px}
+  th,td{padding:6px 4px}
+  .long{display:none} .short{display:inline}
+  .board td:first-child,.board th:first-child{width:1%}
+  /* respostas: cada campo vira um bloco */
+  table.ans,table.ans tbody,table.ans tr,table.ans td{display:block}
+  table.ans tr:first-child{display:none}
+  table.ans tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #2c2c44;padding:8px 0}
+  table.ans td{border:0;padding:2px 0}
+  table.ans td.lbl{grid-column:1;grid-row:1;color:var(--tx);font-weight:700}
+  table.ans td:last-child{grid-column:2;grid-row:1}
+  table.ans td.mine,table.ans td.ok{grid-column:1/-1}
+  table.ans td.mine::before{content:'Sua resposta: ';color:var(--mut)}
+  table.ans td.ok::before{content:'Correta: ';color:var(--mut)}
+  table.ans .tot{border-bottom:0}
+  table.ans .tot td:first-child{grid-column:1}
+  /* lista do admin: uma música por bloco */
+  table.lst,table.lst tbody,table.lst tr,table.lst td{display:block}
+  table.lst tr:first-child{display:none}
+  table.lst tr{border-bottom:1px solid #2c2c44;padding:8px 0}
+  table.lst td{border:0;padding:2px 0}
+  table.lst td[data-l]::before{content:attr(data-l) ': ';color:var(--mut)}
+  .cols{grid-template-columns:1fr}
+  .modes button{min-width:0;flex:1 1 140px;padding:14px 20px}
+  #play{font-size:26px!important;padding:10px 24px!important}
+  button.big{padding:14px 32px}
+}
 </style>
 </head>
 <body>
@@ -68,17 +120,34 @@ input.auto{border-color:#f5c542;background:#2a2716}
 
   <div id="round" hidden>
     <div class="row"><button id="play" style="font-size:34px;padding:12px 48px">PLAY</button></div>
-    <div class="card">
+    <div class="card" id="fieldsHard">
       <label>1. Nome da música<input id="fName" autocomplete="off"></label>
       <label>2. Jogo de origem<input id="fGame" autocomplete="off"></label>
       <label>3. Console<select id="fCons"></select></label>
-      <label>4. Ano de lançamento<input id="fYear" type="number" min="1950" max="2100"></label>
+      <label>4. Ano de lançamento<input id="fYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
+      <label>5. Compositor<input id="fComp" autocomplete="off"></label>
+    </div>
+    <div class="card" id="fieldsEasy" hidden>
+      <label>1. Console<select id="eCons"></select></label>
+      <label>2. Jogo de origem<div class="combo"><input id="eGame" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label>3. Nome da música<div class="combo"><input id="eName" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label>4. Ano de lançamento<input id="eYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
+      <label>5. Compositor<div class="combo"><input id="eComp" autocomplete="off" placeholder="escolha ou digite"></div></label>
     </div>
     <div class="row"><button id="reveal">REVELAR RESPOSTAS</button></div>
     <div class="card" id="result" hidden></div>
   </div>
 
-  <div id="startWrap"><button id="start" class="big">START</button></div>
+  <div id="startWrap">
+    <div id="modePick">
+      <div class="modes">
+        <button id="goEasy" class="easy">EASY<small>escolha nas listas</small></button>
+        <button id="goHard" class="hard">HARD<small>digite as respostas</small></button>
+      </div>
+      <p class="modehint">EASY: cada acerto vale 5 (jogo da mesma franquia vale 2) · HARD: quanto mais perto do nome certo, mais pontos</p>
+    </div>
+    <button id="start" class="big" hidden>START</button>
+  </div>
   <div id="board" hidden></div>
   <div id="final" hidden></div>
 </main>
@@ -99,6 +168,10 @@ input.auto{border-color:#f5c542;background:#2a2716}
     <label>Jogo de origem<input id="aGame"></label>
     <label>Nomes alternativos do jogo (opcional) — separe com <b>;</b>
       <input id="aAltGame" placeholder="ex.: Super Mario World 2; SMW2" autocomplete="off"></label>
+    <label>Franquia (opcional) — no EASY, errar o jogo mas acertar a franquia vale 2 pontos
+      <input id="aFranchise" placeholder="ex.: Super Mario; Zelda; Mega Man" autocomplete="off"></label>
+    <label>Compositor(es) — separe com <b>;</b> (acertar qualquer um vale)
+      <input id="aComp" placeholder="ex.: Koji Kondo; Kenta Nagata" autocomplete="off"></label>
     <label>Console<input id="aCons"></label>
     <label>Ano de lançamento<input id="aYear" type="number" min="1950" max="2100"></label>
     <label>Início do trecho (opcional) — ex.: <b>1:30</b> ou <b>90</b>. Vazio = trecho aleatório a cada rodada
@@ -144,8 +217,16 @@ const dbLoaded = (async () => {
   await null;   // espera o resto do script carregar antes de desenhar a lista
   let local = null;
   try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (isAdmin && Array.isArray(local) && local.length) db = local;
-  else {
+  if (isAdmin && Array.isArray(local) && local.length) {
+    db = local;
+    // campos novos que o site já tem e a cópia deste navegador não (ex.: compositor): completa sem apagar nada
+    try {
+      const site = new Map((await loadSiteDb()).map(s => [s.id, s]));
+      let n = 0;
+      db.forEach(s => { const o = site.get(s.id); if (o) ['composer', 'franchise', 'alt', 'altGame'].forEach(k => { if (!s[k] && o[k]) { s[k] = o[k]; n++; } }); });
+      if (n) saveDb();
+    } catch (e) {}
+  } else {
     try { db = await loadSiteDb(); if (isAdmin) saveDb(); }
     catch (e) { db = Array.isArray(local) ? local : []; }
   }
@@ -246,6 +327,26 @@ function nameScore(ans, song) {
 function gameScore(ans, song) {
   return Math.max(...[song.game, ...altGameList(song)].map(n => textScore(ans, n, 7)));
 }
+// Compositor (HARD): melhor nota entre todos os compositores do jogo. A ordem das palavras não importa
+// ("Kondo Koji" = "Koji Kondo"); só o sobrenome vale parte dos pontos.
+const compList = s => splitAlt(s.composer);
+const sortWords = x => canon(x).split(' ').sort().join(' ');
+function composerScore(ans, song) {
+  if (!String(ans || '').trim()) return 0;
+  return Math.max(0, ...compList(song).map(c => Math.max(textScore(ans, c, 10), wordNumScore(sortWords(ans), sortWords(c), 10))));
+}
+// ---- Modo EASY: respostas escolhidas em listas. Certo = 5, errado = 0.
+// Jogo errado mas da mesma franquia (Zelda OoT × Zelda ALttP) = 2.
+const EASY_PTS = 5, FRANCHISE_PTS = 2;
+const same = (a, b) => !!canon(a) && canon(a) === canon(b);
+const franchiseOf = game => { const s = db.find(x => same(x.game, game)); return s ? splitAlt(s.franchise) : []; };
+function easyGameScore(ans, song) {
+  if (same(ans, song.game)) return EASY_PTS;
+  const mine = franchiseOf(ans), real = splitAlt(song.franchise);
+  return mine.some(f => real.some(g => same(f, g))) ? FRANCHISE_PTS : 0;
+}
+const easyNameScore = (ans, song) => same(ans, song.name) ? EASY_PTS : 0;
+const easyComposerScore = (ans, song) => compList(song).some(c => same(ans, c)) ? EASY_PTS : 0;
 function yearScore(ans, corr) {
   const a = parseInt(ans, 10), c = parseInt(corr, 10);
   if (isNaN(a) || isNaN(c)) return 0;
@@ -544,22 +645,125 @@ function stopAll() {
 }
 function setPlaying(p) { playing = p; refreshPlay(); }
 
+/* ---------- Tela de bloqueio / controle de mídia do celular ---------- */
+// O player do YouTube informa ao celular o título do vídeo, que aparece na tela de bloqueio e na central
+// de controle (entregando a resposta). Para esconder: durante a rodada a página toca um áudio MUDO próprio
+// e informa um título neutro. O Android/Chrome mostra as informações da página principal, não as do vídeo.
+// (No iPhone isso não é feito: lá a página só pode tocar um áudio de cada vez e o mudo pararia a música.)
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let cover = null;
+function silentWav(sec) {          // WAV 8 kHz, 8 bits, mono, só silêncio
+  const n = 8000 * sec, b = new ArrayBuffer(44 + n), v = new DataView(b);
+  const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  new Uint8Array(b, 44).fill(128);
+  return new Blob([b], {type: 'audio/wav'});
+}
+function hideMedia() {
+  if (IOS) return;
+  try {
+    if (!cover) { cover = new Audio(URL.createObjectURL(silentWav(30))); cover.loop = true; }
+    cover.play().catch(() => {});
+  } catch (e) {}
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({title: 'Música misteriosa', artist: 'GAME MUSIC GAME', album: 'Sem spoilers!'});
+    // botões da tela de bloqueio não fazem nada (nem pular, nem avançar a música)
+    ['play', 'pause', 'stop', 'seekto', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack']
+      .forEach(a => { try { navigator.mediaSession.setActionHandler(a, () => {}); } catch (e) {} });
+  } catch (e) {}
+}
+function showMediaOff() { if (cover) cover.pause(); }
+
 /* ---------- Estado do jogo ---------- */
 let r = 0, scores = [], used = [], cur = null, roundStart = null, plays = 0, locked = true, playing = false, ready = false;
+let mode = 'hard';   // 'easy' ou 'hard', escolhido no começo da partida
+const MODE = {
+  hard: {max: 38, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['fName', 'fGame', 'fCons', 'fYear', 'fComp']},
+  easy: {max: 28, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['eCons', 'eGame', 'eName', 'eYear', 'eComp']}
+};
 
-function consoles() {
-  const seen = new Map();
-  db.forEach(s => { const k = norm(s.console); if (k && !seen.has(k)) seen.set(k, s.console.trim()); });
-  return [...seen.values()].sort((a, b) => a.localeCompare(b));
-}
+const uniq = list => { const m = new Map(); list.forEach(x => { const k = norm(x); if (k && !m.has(k)) m.set(k, String(x).trim()); }); return [...m.values()].sort((a, b) => a.localeCompare(b)); };
+function consoles() { return uniq(db.map(s => s.console)); }
 function fillConsoles() {
-  $('fCons').innerHTML = '<option value="">— escolha —</option>' + consoles().map(c => `<option>${esc(c)}</option>`).join('');
+  const opts = '<option value="">— escolha —</option>' + consoles().map(c => `<option>${esc(c)}</option>`).join('');
+  $('fCons').innerHTML = opts; $('eCons').innerHTML = opts;
 }
+// listas do EASY: jogo depende do console; música depende do jogo; compositor sempre mostra todos
+const easyGames = () => { const c = $('eCons').value; return uniq(db.filter(s => !c || norm(s.console) === norm(c)).map(s => s.game)); };
+const easySongs = () => {
+  const g = $('eGame').value, c = $('eCons').value;
+  const inGame = db.filter(s => same(s.game, g) && (!c || norm(s.console) === norm(c)));
+  return uniq((inGame.length ? inGame : db.filter(s => !c || norm(s.console) === norm(c))).map(s => s.name));
+};
+const allComposers = () => uniq(db.flatMap(compList));
+
+// Campo com lista + autocompletar: clicar abre a lista; digitar filtra (qualquer parte do nome);
+// setas ↑ ↓ escolhem, Enter confirma, Esc fecha.
+const plain = x => norm(x).replace(/[^a-z0-9]+/g, ' ').trim();
+function combo(id, getOptions, onPick) {
+  const inp = $(id), ul = document.createElement('ul');
+  ul.hidden = true; inp.parentNode.appendChild(ul);
+  let items = [], hi = -1;
+  const mark = (o, q) => {
+    if (!q) return esc(o);
+    const i = plain(o).indexOf(q);
+    // marca o trecho digitado (comparação sem acento/pontuação; aproxima a posição no texto original)
+    return i < 0 || plain(o).length !== o.length ? esc(o) : esc(o.slice(0, i)) + '<b>' + esc(o.slice(i, i + q.length)) + '</b>' + esc(o.slice(i + q.length));
+  };
+  function render(all) {
+    const q = all ? '' : plain(inp.value);
+    items = getOptions().filter(o => !q || plain(o).includes(q));
+    hi = items.findIndex(o => same(o, inp.value)); if (hi < 0 && q && items.length) hi = 0;
+    ul.innerHTML = items.length ? items.map((o, i) => `<li data-i="${i}"${i === hi ? ' class="on"' : ''}>${mark(o, q)}</li>`).join('')
+                                : '<li class="none">Nenhuma opção</li>';
+    ul.hidden = false;
+    const on = ul.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest'});
+  }
+  function pick(i) { if (items[i] == null) return; inp.value = items[i]; ul.hidden = true; onPick && onPick(); }
+  function move(d) {
+    if (ul.hidden) return render(true);
+    if (!items.length) return;
+    hi = (hi + d + items.length) % items.length;
+    [...ul.children].forEach((li, i) => li.classList.toggle('on', i === hi));
+    ul.children[hi].scrollIntoView({block: 'nearest'});
+  }
+  inp.addEventListener('focus', () => render(!inp.value || items.some(o => same(o, inp.value))));
+  inp.addEventListener('click', () => { if (ul.hidden) render(true); });
+  inp.addEventListener('input', () => { render(false); onPick && onPick(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') { if (!ul.hidden && hi >= 0) { e.preventDefault(); pick(hi); } }
+    else if (e.key === 'Escape') ul.hidden = true;
+    else if (e.key === 'Tab' && !ul.hidden && hi >= 0 && plain(inp.value)) pick(hi);
+  });
+  ul.addEventListener('pointerdown', e => {      // pointerdown: escolhe antes do campo perder o foco
+    const li = e.target.closest('li[data-i]'); if (!li) return;
+    e.preventDefault(); pick(+li.dataset.i);
+  });
+  inp.addEventListener('blur', () => {
+    ul.hidden = true;
+    // digitou o nome inteiro (sem escolher na lista)? usa a grafia da lista
+    const m = getOptions().find(o => same(o, inp.value)); if (m && m !== inp.value) { inp.value = m; onPick && onPick(); }
+  });
+}
+// trocar o console limpa jogo e música que não são dele; trocar o jogo limpa a música que não é dele
+$('eCons').addEventListener('change', () => {
+  if ($('eGame').value && !easyGames().some(g => same(g, $('eGame').value))) $('eGame').value = '';
+  if ($('eName').value && !easySongs().some(n => same(n, $('eName').value))) $('eName').value = '';
+});
+combo('eGame', easyGames, () => { if ($('eName').value && !easySongs().some(n => same(n, $('eName').value))) $('eName').value = ''; });
+combo('eName', easySongs);
+combo('eComp', allComposers);
+
 function refreshPlay() {
   $('play').textContent = `PLAY (${3 - plays} restante${3 - plays === 1 ? '' : 's'})`;
   $('play').disabled = locked || !ready || plays >= 3 || playing;
 }
-function setFields(on) { ['fName', 'fGame', 'fCons', 'fYear'].forEach(i => $(i).disabled = !on); }
+function setFields(on) { [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).disabled = !on); }
 function who(i) { return i % 2 === 0 ? 'PLAYER 1' : 'PLAYER 2'; }
 
 async function beginRound() {
@@ -572,13 +776,14 @@ async function beginRound() {
   used.push(cur.id);
   roundStart = null; plays = 0; locked = false; ready = false;
   stopAll();
-  ['fName', 'fGame', 'fYear'].forEach(i => $(i).value = '');
-  fillConsoles(); $('fCons').value = '';
+  [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).value = '');
+  fillConsoles();
+  $('fieldsHard').hidden = mode !== 'hard'; $('fieldsEasy').hidden = mode !== 'easy';
   setFields(false);
   $('result').hidden = true;
   $('round').hidden = false; $('startWrap').hidden = true;
   $('reveal').disabled = false;
-  $('status').textContent = `Rodada ${r + 1} de 6 — vez do ${who(r)}`;
+  $('status').textContent = `Modo ${mode.toUpperCase()} — Rodada ${r + 1} de 6 — vez do ${who(r)}`;
   await loadRound();
 }
 
@@ -602,54 +807,67 @@ function play() {
   if (locked || !ready || plays >= 3 || playing) return;
   plays++; setFields(true);
   playClip();
+  hideMedia();
   refreshPlay();
 }
 
 function reveal() {
   if (locked) return;
-  locked = true; token++; stopAll(); setFields(false); $('reveal').disabled = true; $('play').disabled = true;
-  const a = {name: $('fName').value, game: $('fGame').value, cons: $('fCons').value, year: $('fYear').value};
-  const p = [
-    nameScore(a.name, cur),
-    gameScore(a.game, cur),
-    a.cons && norm(a.cons) === norm(cur.console) ? 3 : 0,
-    yearScore(a.year, cur.year)
-  ];
-  const total = p.reduce((x, y) => x + y, 0);
-  scores.push({p, total, name: cur.name});
-  const rows = [['Nome', a.name, cur.name, 10], ['Jogo', a.game, cur.game, 7], ['Console', a.cons, cur.console, 3], ['Ano', a.year, cur.year, 8]];
+  locked = true; token++; stopAll(); showMediaOff(); setFields(false); $('reveal').disabled = true; $('play').disabled = true;
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  const comps = compList(cur).join(', ');
+  // p = pontos na ordem fixa [nome, jogo, console, ano, compositor]; rows = ordem em que aparecem na tela
+  let p, rows;
+  if (mode === 'easy') {
+    const a = {cons: $('eCons').value, game: $('eGame').value, name: $('eName').value, year: $('eYear').value, comp: $('eComp').value};
+    p = [easyNameScore(a.name, cur), easyGameScore(a.game, cur), a.cons && norm(a.cons) === norm(cur.console) ? EASY_PTS : 0,
+         yearScore(a.year, cur.year), easyComposerScore(a.comp, cur)];
+    rows = [['Console', a.cons, cur.console, EASY_PTS, 2], ['Jogo', a.game, cur.game, EASY_PTS, 1], ['Música', a.name, cur.name, EASY_PTS, 0],
+            ['Ano', a.year, cur.year, 8, 3], ['Compositor', a.comp, comps, EASY_PTS, 4]];
+  } else {
+    const a = {name: $('fName').value, game: $('fGame').value, cons: $('fCons').value, year: $('fYear').value, comp: $('fComp').value};
+    p = [nameScore(a.name, cur), gameScore(a.game, cur), a.cons && norm(a.cons) === norm(cur.console) ? 3 : 0,
+         yearScore(a.year, cur.year), composerScore(a.comp, cur)];
+    rows = [['Nome', a.name, cur.name, 10, 0], ['Jogo', a.game, cur.game, 7, 1], ['Console', a.cons, cur.console, 3, 2],
+            ['Ano', a.year, cur.year, 8, 3], ['Compositor', a.comp, comps, 10, 4]];
+  }
+  const total = p.reduce((x, y) => x + y, 0), max = MODE[mode].max;
+  scores.push({p, total, max, name: cur.name});
   $('result').innerHTML = `<h2 style="margin-top:0">Respostas</h2>
     <table class="ans"><tr><th></th><th>Sua resposta</th><th>Resposta correta</th><th>Pontos</th></tr>` +
-    rows.map(([lbl, mine, ok, max], i) => `<tr><td class="lbl">${i + 1}. ${lbl}</td>
-      <td>${mine.trim() ? esc(mine) : '<span class="hint">—</span>'}</td><td><b>${esc(ok)}</b></td>
-      <td class="${p[i] === max ? 'full' : p[i] ? 'part' : 'zero'}">+${p[i]}</td></tr>`).join('') +
-    `<tr class="tot"><td colspan="3">Total da rodada</td><td class="pts">${total} / 28</td></tr></table>`;
+    rows.map(([lbl, mine, ok, mx, k], i) => `<tr><td class="lbl">${i + 1}. ${lbl}</td>
+      <td class="mine">${String(mine).trim() ? esc(mine) : '<span class="hint">—</span>'}</td><td class="ok"><b>${esc(ok || '—')}</b></td>
+      <td class="${p[k] === mx ? 'full' : p[k] ? 'part' : 'zero'}">+${p[k]}</td></tr>`).join('') +
+    `<tr class="tot"><td colspan="3">Total da rodada</td><td class="pts">${total} / ${max}</td></tr></table>`;
   $('result').hidden = false;
   r++;
   drawBoard();
   $('start').textContent = r >= 6 ? 'VER PLACAR FINAL' : 'PRÓXIMA RODADA';
+  $('start').hidden = false; $('modePick').hidden = true;
   $('startWrap').hidden = false;
 }
 
 // Placar: uma tabela por player (PLAYER 1 = rodadas 1, 3, 5; PLAYER 2 = rodadas 2, 4, 6)
 function drawBoard() {
   $('board').hidden = false;
+  const H = [['Rodada', '#'], ['Nome', 'Mús'], ['Jogo', 'Jogo'], ['Console', 'Cons'], ['Ano', 'Ano'], ['Compositor', 'Comp'], ['Total', 'Tot']];
+  const head = '<tr>' + H.map(([l, s]) => `<th><span class="long">${l}</span><span class="short">${s}</span></th>`).join('') + '</tr>';
   const table = pl => {
     const idx = scores.map((_, i) => i).filter(i => i % 2 === pl);
     const sum = idx.reduce((t, i) => t + scores[i].total, 0);
-    return `<div class="card tbl board"><h2>PLAYER ${pl + 1}</h2>
-      <table><tr><th>Rodada</th><th>Nome</th><th>Jogo</th><th>Console</th><th>Ano</th><th>Total</th></tr>` +
+    return `<div class="card board"><h2>PLAYER ${pl + 1}</h2>
+      <table>${head}` +
       (idx.length
-        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td><td>${s.p[0]}</td><td>${s.p[1]}</td><td>${s.p[2]}</td><td>${s.p[3]}</td><td class="pts">${s.total}</td></tr>`; }).join('')
-        : `<tr><td colspan="6" class="hint">Ainda não jogou.</td></tr>`) +
-      `<tr class="sum"><td colspan="5">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
+        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td>${s.p.map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
+        : `<tr><td colspan="7" class="hint">Ainda não jogou.</td></tr>`) +
+      `<tr class="sum"><td colspan="6">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
   };
   $('board').innerHTML = table(0) + table(1);
 }
 
 function showFinal() {
   $('round').hidden = true; $('startWrap').hidden = true; $('board').hidden = true;
-  $('status').textContent = 'Fim de jogo!';
+  $('status').textContent = `Fim de jogo! (modo ${mode.toUpperCase()})`;
   const col = (title, idx) => {
     const sum = idx.reduce((t, i) => t + scores[i].total, 0);
     return {sum, html: `<div class="card"><h2 style="margin-top:0">${title}</h2>` +
@@ -665,10 +883,12 @@ function showFinal() {
 function newGame() {
   r = 0; scores = []; used = []; cur = null;
   $('final').hidden = true; $('board').hidden = true; $('round').hidden = true;
-  $('start').textContent = 'START';
+  $('start').hidden = true; $('modePick').hidden = false;
   $('startWrap').hidden = false; $('status').textContent = '';
 }
 
+$('goEasy').onclick = () => { mode = 'easy'; beginRound(); };
+$('goHard').onclick = () => { mode = 'hard'; beginRound(); };
 $('start').onclick = () => (r >= 6 ? showFinal() : beginRound());
 $('play').onclick = play;
 $('reveal').onclick = reveal;
@@ -677,9 +897,10 @@ $('reveal').onclick = reveal;
 let editId = null;
 function drawList() {
   $('list').innerHTML = db.length
-    ? `<table><tr><th>Nome</th><th>Jogo</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
-      db.map(s => { const k = srcKind(s.link), al = altList(s); return `<tr><td>${esc(s.name)}${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td>${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}</td><td>${esc(s.console)}</td><td>${esc(s.year)}</td>
-      <td>${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
+    ? `<table class="lst"><tr><th>Nome</th><th>Jogo</th><th>Compositor</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
+      db.map(s => { const k = srcKind(s.link), al = altList(s); return `<tr><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
+      <td data-l="Compositor">${compList(s).length ? esc(compList(s).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console">${esc(s.console)}</td><td data-l="Ano">${esc(s.year)}</td>
+      <td data-l="Fonte">${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
       <td style="white-space:nowrap"><button class="sec" style="padding:6px 10px" onclick="editSong('${s.id}')">Editar</button>
       <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>`; }).join('') + `</table>`
     : '<p class="status">Nenhuma música cadastrada ainda.</p>';
@@ -743,12 +964,14 @@ function fetchTitle() {
 $('aLink').addEventListener('input', () => { clearTimeout(titleTimer); titleTimer = setTimeout(fetchTitle, 400); });
 function clearForm() {
   editId = null; resetAuto(); titleFor = null; $('aTitle').hidden = true;
-  ['aLink', 'aName', 'aAlt', 'aGame', 'aAltGame', 'aCons', 'aYear', 'aClip'].forEach(i => $(i).value = '');
+  ['aLink', 'aName', 'aAlt', 'aGame', 'aAltGame', 'aFranchise', 'aComp', 'aCons', 'aYear', 'aClip'].forEach(i => $(i).value = '');
   $('formTitle').textContent = 'Nova música'; $('aSave').textContent = 'ADICIONAR'; $('aCancel').hidden = true;
 }
 $('aSave').onclick = () => {
   const s = {link: $('aLink').value.trim(), name: $('aName').value.trim(), game: $('aGame').value.trim(), console: $('aCons').value.trim(), year: $('aYear').value.trim(), clip: $('aClip').value.trim(),
-    alt: splitAlt($('aAlt').value).join('; '), altGame: splitAlt($('aAltGame').value).join('; ')};
+    alt: splitAlt($('aAlt').value).join('; '), altGame: splitAlt($('aAltGame').value).join('; '),
+    composer: splitAlt($('aComp').value).join('; '), franchise: $('aFranchise').value.trim()};
+  if (!s.franchise) delete s.franchise;
   if (!s.link || !s.name || !s.game || !s.console || !/^\d{4}$/.test(s.year)) { setAmsg('Preencha todos os campos (ano com 4 dígitos).'); return; }
   if (s.clip && parseTime(s.clip) === null) { setAmsg('Início do trecho inválido. Use 1:30 ou 90 (ou deixe vazio).'); return; }
   setAmsg('');
@@ -789,7 +1012,7 @@ $('aTest').onclick = async () => {
 function editSong(id) {
   const s = db.find(x => x.id === id); if (!s) return;
   editId = id; resetAuto(); titleFor = ytId(s.link); $('aTitle').hidden = true;
-  $('aLink').value = s.link; $('aName').value = s.name; $('aGame').value = s.game; $('aCons').value = s.console; $('aYear').value = s.year; $('aClip').value = s.clip || ''; $('aAlt').value = s.alt || ''; $('aAltGame').value = s.altGame || '';
+  $('aLink').value = s.link; $('aName').value = s.name; $('aGame').value = s.game; $('aCons').value = s.console; $('aYear').value = s.year; $('aClip').value = s.clip || ''; $('aAlt').value = s.alt || ''; $('aAltGame').value = s.altGame || ''; $('aComp').value = s.composer || ''; $('aFranchise').value = s.franchise || '';
   $('formTitle').textContent = 'Editando música'; $('aSave').textContent = 'SALVAR ALTERAÇÕES'; $('aCancel').hidden = false;
   window.scrollTo(0, 0);
 }
@@ -832,7 +1055,7 @@ function tab(g) {
   if (g === !$('game').hidden) return; // já está nesta aba
   $('game').hidden = !g; $('admin').hidden = g;
   $('tabG').classList.toggle('on', g); $('tabA').classList.toggle('on', !g);
-  stopAll();
+  stopAll(); showMediaOff();
   if (!g) { drawList(); setAmsg(''); }
   // se o ADMIN testou um link no meio da rodada, recarrega o trecho da rodada (mesmo início)
   else if (cur && !locked && (!src || src.owner !== 'game')) loadRound();
