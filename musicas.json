@@ -11,14 +11,17 @@
     "franchise": "Mega Man"
   },
   {
-    "id": "yt-KF32DRg9opA",
     "link": "https://www.youtube.com/watch?v=KF32DRg9opA",
     "name": "The Moon Theme",
     "game": "DuckTales",
     "console": "NES",
     "year": "1989",
+    "clip": "",
+    "alt": "",
     "altGame": "Duck Tales",
-    "composer": "Hiroshige Tonomura"
+    "composer": "Hiroshige Tonomura",
+    "franchise": "DuckTales",
+    "id": "yt-KF32DRg9opA"
   },
   {
     "id": "yt-BXo3DrXHY8w",
@@ -223,9 +226,9 @@
     "clip": "",
     "alt": "Dr. Wily's Castle 2; Dr. Wily's Castle; Dr. Wily Castle Theme 2; Dr. Wily Castle 2; Dr Wily's Castle 2; Dr Wily's Castle; Dr Wily Castle Theme 2; Dr Wily Castle 2",
     "altGame": "Megaman 2; Rockman 2; MM2",
-    "id": "1797713063060130",
-    "composer": "Takashi Tateishi",
-    "franchise": "Mega Man"
+    "composer": "Takashi Tateishi = Ogeretsu Kun; Manami Matsumae = Manami Ietel",
+    "franchise": "Mega Man",
+    "id": "1797713063060130"
   },
   {
     "link": "https://www.youtube.com/watch?v=e2oZtvjg5oA",
@@ -301,9 +304,9 @@
     "clip": "",
     "alt": "Snake Man",
     "altGame": "Megaman 3; Rockman 3; MM3",
-    "id": "1797713412972593",
-    "composer": "Yasuaki Fujita; Harumi Fujita",
-    "franchise": "Mega Man"
+    "composer": "Yasuaki Fujita = Bun Bun; Harumi Fujita =  Mrs. Tarumi",
+    "franchise": "Mega Man",
+    "id": "1797713412972593"
   },
   {
     "link": "https://www.youtube.com/watch?v=wDJbOB1h2EU",
@@ -314,9 +317,9 @@
     "clip": "",
     "alt": "",
     "altGame": "Megaman 3; Rockman 3; MM3",
-    "id": "1797713432558710",
-    "composer": "Yasuaki Fujita; Harumi Fujita",
-    "franchise": "Mega Man"
+    "composer": "Yasuaki Fujita = Bun Bun; Harumi Fujita =  Mrs. Tarumi",
+    "franchise": "Mega Man",
+    "id": "1797713432558710"
   },
   {
     "link": "https://www.youtube.com/watch?v=Ok5I0Yp-7fo",
