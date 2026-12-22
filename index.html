@@ -154,7 +154,7 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
       <label><span class="num">4</span>. Ano de lançamento<input id="eYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
       <label><span class="num">5</span>. Compositor<div class="combo"><input id="eComp" autocomplete="off" placeholder="escolha ou digite"></div></label>
     </div>
-    <div class="row"><button id="reveal">REVELAR RESPOSTAS</button></div>
+    <div class="row"><button id="reveal" hidden>REVELAR RESPOSTAS</button></div>
     <div class="card" id="result" hidden></div>
   </div>
 
@@ -168,13 +168,12 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
       <div class="card about">
         <p class="aboutTitle">GAME MUSIC GAME</p>
         <p>by Rodrigo Faleiros - <a href="https://instagram.com/rodfaleiros" target="_blank" rel="noopener">instagram.com/rodfaleiros</a></p>
-        <p><b>Versão atual: 1.2 - 21/12/2026</b></p>
+        <p><b>Versão atual: 1.2.1 - 21/12/2026</b></p>
         <p>Alterações:</p>
         <ul>
           <li>No modo EASY, agora dá para escolher quais categorias responder</li>
-          <li>No Admin, botão para refazer a busca do jogo depois de corrigir os nomes</li>
-          <li>No Admin, conferência dos dados em três bases, com aviso das discrepâncias</li>
           <li>O ano de lançamento agora é sempre o dos EUA</li>
+          <li>O botão REVELAR RESPOSTAS só aparece depois do primeiro PLAY e de começar a responder</li>
         </ul>
         <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
@@ -903,6 +902,7 @@ function showMediaOff() { if (cover) cover.pause(); }
 
 /* ---------- Estado do jogo ---------- */
 let r = 0, scores = [], used = [], cur = null, roundStart = null, plays = 0, locked = true, playing = false, ready = false;
+let loadFailed = false;   // a música da rodada não carregou
 let mode = 'hard';   // 'easy' ou 'hard', escolhido no começo da partida
 const MODE = {
   hard: {max: 38, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['fName', 'fGame', 'fCons', 'fYear', 'fComp']},
@@ -983,7 +983,7 @@ function combo(id, getOptions, onPick) {
     ul.style.maxHeight = Math.max(140, Math.min(260, below)) + 'px';
   }
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!ul.hidden) fit(true); });
-  function pick(i) { if (items[i] == null) return; inp.value = items[i]; ul.hidden = true; onPick && onPick(); }
+  function pick(i) { if (items[i] == null) return; inp.value = items[i]; ul.hidden = true; onPick && onPick(); showReveal(); }
   function move(d) {
     if (ul.hidden) return render(true);
     if (!items.length) return;
@@ -1027,7 +1027,15 @@ combo('eComp', allComposers);
 function refreshPlay() {
   $('play').textContent = `PLAY (${3 - plays} restante${3 - plays === 1 ? '' : 's'})`;
   $('play').disabled = locked || !ready || plays >= 3 || playing;
+  showReveal();
 }
+// REVELAR RESPOSTAS só aparece depois que o primeiro PLAY termina e algum campo começa a ser preenchido
+// (ou se a música não carregar, para dar para pular a rodada). Depois que aparece, fica até o fim da rodada.
+function showReveal() {
+  if (locked || !$('reveal').hidden) return;
+  if (loadFailed || (plays > 0 && !playing && MODE[mode].fields.some(i => $(i).value))) $('reveal').hidden = false;
+}
+[...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).addEventListener('input', showReveal));
 function setFields(on) { [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).disabled = !on); }
 function who(i) { return i % 2 === 0 ? 'PLAYER 1' : 'PLAYER 2'; }
 
@@ -1048,7 +1056,7 @@ async function beginRound() {
   setFields(false);
   $('result').hidden = true;
   $('round').hidden = false; $('startWrap').hidden = true;
-  $('reveal').disabled = false;
+  $('reveal').disabled = false; $('reveal').hidden = true; loadFailed = false;
   $('status').textContent = `Modo ${mode.toUpperCase()} — Rodada ${r + 1} de 6 — vez do ${who(r)}`;
   await loadRound();
 }
@@ -1061,9 +1069,10 @@ async function loadRound() {
     const s = await prepare(cur, roundStart);
     s.owner = 'game';
     roundStart = s.start;
-    ready = true;
+    ready = true; loadFailed = false;
   } catch (e) {
     if (e.message === 'stale') return;
+    loadFailed = true;
     $('gmsg').textContent = errMsg(e) + ' Clique em REVELAR RESPOSTAS para pular a rodada.';
   }
   refreshPlay();
