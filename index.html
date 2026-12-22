@@ -166,6 +166,7 @@ td,th{overflow-wrap:anywhere}
         <p>Alterações:</p>
         <ul>
           <li>No modo EASY, agora dá para escolher quais categorias responder</li>
+          <li>No Admin, botão para refazer a busca do jogo depois de corrigir os nomes</li>
         </ul>
         <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
@@ -197,6 +198,8 @@ td,th{overflow-wrap:anywhere}
   <div class="card">
     <h2 id="formTitle" style="margin-top:0">Nova música</h2>
     <label>Link da música (YouTube ou arquivo de áudio direto .mp3/.ogg/.wav)<input id="aLink"></label>
+    <div class="row" style="justify-content:flex-start;margin:8px 0"><button id="aRescan" class="sec">🔄 REFAZER BUSCA</button></div>
+    <div class="hint" style="margin-bottom:10px">Veio errado? Corrija o nome da música e do jogo e clique em REFAZER BUSCA para completar console, ano e compositor.</div>
     <div class="hint" id="aTitle" hidden></div>
     <label>Nome da música<input id="aName"></label>
     <label>Nomes alternativos (opcional) — separe com <b>;</b>
@@ -502,13 +505,36 @@ const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
 const wdGet = async q => { const r = await fetch(WD + q); if (!r.ok) throw new Error('wd'); return r.json(); };
 const wdLabel = e => e && e.labels && ((e.labels.en || e.labels.mul || Object.values(e.labels)[0] || {}).value);
 async function wdFindGame(name) {
-  const s = await wdGet('action=wbsearchentities&language=en&type=item&limit=10&search=' + encodeURIComponent(name));
-  const ids = (s.search || []).map(x => x.id);
-  if (!ids.length) return null;
-  const ents = (await wdGet('action=wbgetentities&props=claims|labels|aliases&languages=en|mul&ids=' + ids.join('|'))).entities;
   // primeiro resultado que é um video game (Q7889)
-  return ids.map(i => ents[i]).find(e => e && (e.claims.P31 || []).some(c => c.mainsnak.datavalue && c.mainsnak.datavalue.value.id === 'Q7889')) || null;
+  const firstGame = async ids => {
+    if (!ids.length) return null;
+    const ents = (await wdGet('action=wbgetentities&props=claims|labels|aliases|sitelinks&sitefilter=enwiki&languages=en|mul&ids=' + ids.join('|'))).entities;
+    return ids.map(i => ents[i]).find(e => e && e.claims && (e.claims.P31 || []).some(c => c.mainsnak.datavalue && c.mainsnak.datavalue.value.id === 'Q7889')) || null;
+  };
+  const s = await wdGet('action=wbsearchentities&language=en&type=item&limit=10&search=' + encodeURIComponent(name));
+  const g = await firstGame((s.search || []).map(x => x.id));
+  if (g) return g;
+  // a busca acima só acha nomes que começam igual; esta procura as palavras em qualquer ordem, só entre video games
+  const q = await wdGet('action=query&list=search&srlimit=10&srsearch=' + encodeURIComponent(name + ' haswbstatement:P31=Q7889'));
+  return firstGame(((q.query || {}).search || []).map(x => x.title));
 }
+// Compositores do jogo: ficha do artigo na Wikipédia em inglês (mais completa que o Wikidata)
+async function wikiComposers(page) {
+  const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&origin=*&action=parse&prop=text&section=0&redirects=1&page=' + encodeURIComponent(page));
+  if (!r.ok) throw new Error('wiki');
+  return parseComposers(((await r.json()).parse || {text: {}}).text['*'] || '');
+}
+function parseComposers(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const th = [...doc.querySelectorAll('.infobox th')].find(x => /^composer(s|\(s\))?$/i.test(x.textContent.trim()));
+  const td = th && th.parentNode.querySelector('td');
+  if (!td) return [];
+  td.querySelectorAll('sup,style,b,small').forEach(x => x.remove());     // notas de rodapé e títulos de versão ("NES")
+  td.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
+  td.querySelectorAll('li,div,p').forEach(x => x.append('\n'));
+  return uniqKeep(td.textContent.split(/[\n,;]/).map(x => x.replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()).filter(x => x && !/:$/.test(x)));
+}
+const uniqKeep = list => list.filter((x, i) => list.findIndex(y => norm(y) === norm(x)) === i);
 async function wdGameInfo(name, titleConsole) {
   const g = await wdFindGame(name);
   if (!g) return null;
@@ -519,7 +545,8 @@ async function wdGameInfo(name, titleConsole) {
     t: ((val(c) || {}).time || ''),
     pl: ((c.qualifiers && c.qualifiers.P400) || []).map(q => q.datavalue && q.datavalue.value.id).filter(Boolean)
   })).filter(d => d.year > 1950).sort((a, b) => a.t.localeCompare(b.t));
-  const ids = [...new Set([...plats, ...dates.flatMap(d => d.pl)])].slice(0, 50);
+  const compIds = (g.claims.P86 || []).map(c => val(c) && val(c).id).filter(Boolean).slice(0, 10);
+  const ids = [...new Set([...compIds, ...plats, ...dates.flatMap(d => d.pl)])].slice(0, 50);
   const labels = ids.length ? (await wdGet('action=wbgetentities&props=labels&languages=en|mul&ids=' + ids.join('|'))).entities : {};
   const cOf = id => consoleByWd(wdLabel(labels[id]) || '');             // [nome curto, ano do console, …] ou null
   const nameOf = id => (cOf(id) || [wdLabel(labels[id]) || ''])[0];
@@ -546,7 +573,11 @@ async function wdGameInfo(name, titleConsole) {
     else cons = cons2.length ? cons2[0][0] : known.length ? known[0][0] : nameOf(plats[0]);
   }
   const aliases = [...((g.aliases || {}).en || []), ...((g.aliases || {}).mul || [])].map(a => a.value).slice(0, 8);
-  return {game: wdLabel(g), id: g.id, console: cons, year, aliases};
+  const page = ((g.sitelinks || {}).enwiki || {}).title;
+  let composers = [];
+  if (page) { try { composers = await wikiComposers(page); } catch (e) {} }
+  if (!composers.length) composers = compIds.map(id => wdLabel(labels[id])).filter(Boolean);
+  return {game: wdLabel(g), id: g.id, console: cons, year, aliases, composers};
 }
 
 function loadYT() {
@@ -994,8 +1025,8 @@ function drawList() {
 }
 // Ao colar um link do YouTube: lê o título do vídeo (nome da música, jogo, às vezes o console)
 // e completa jogo, console e ano pelo Wikidata. Campos preenchidos assim ficam em amarelo até você mexer.
-let auto = {}, titleFor = null, titleTimer = null;
-const AUTO_FIELDS = ['aName', 'aGame', 'aAltGame', 'aCons', 'aYear'];
+let auto = {}, titleFor = null, titleTimer = null, titleConsole = null, scan = 0;   // scan: número da busca atual (as anteriores são ignoradas)
+const AUTO_FIELDS = ['aName', 'aGame', 'aAltGame', 'aComp', 'aCons', 'aYear'];
 // preenche um campo só se estiver vazio ou ainda com o valor automático (nunca apaga o que você digitou)
 function autoFill(id, v) {
   if (v == null || v === '') return;
@@ -1011,37 +1042,70 @@ function titleHint(title, extra) {
 }
 async function applyTitle(title) {
   if (!title) return;
-  const id = titleFor;
   const t = parseTitle(title);
+  titleConsole = t.console;
   autoFill('aName', t.song);
   autoFill('aGame', t.game);
   if (t.console) autoFill('aCons', dbConsole(t.console));
-  if (!t.game) { titleHint(title, 'Não achei o nome do jogo no título: preencha jogo, console e ano.'); return; }
-  titleHint(title, 'Buscando jogo, console e ano no Wikidata…');
-  let info = null;
-  try {
-    // tenta o jogo como saiu do título; se não achar, cada pedaço do título
-    const tries = [t.game, ...title.split(TITLE_SEP).filter((_, i) => i % 2 === 0).map(cleanPart)]
-      .filter((x, i, a) => x && x !== t.song && a.indexOf(x) === i);
-    for (const q of tries) { info = await wdGameInfo(q, t.console); if (info || titleFor !== id) break; }
-  } catch (e) { info = null; }
-  if (titleFor !== id) return;            // o link mudou no meio da busca
-  if (!info) { titleHint(title, '<span class="warn">Não encontrei o jogo no Wikidata: confira jogo, console e ano.</span>'); return; }
-  autoFill('aGame', info.game);
-  // nomes alternativos: apelidos do Wikidata + o nome do jogo como veio no título do vídeo
-  const gk = canon(info.game), seen = new Set([gk]);
-  const alts = [t.game, ...info.aliases].filter(x => { const k = x && canon(x); if (!k || seen.has(k)) return false; seen.add(k); return true; });
-  autoFill('aAltGame', alts.join('; '));
-  autoFill('aCons', dbConsole(info.console));
-  autoFill('aYear', info.year);
-  titleHint(title, `<span class="autotxt">Campos em amarelo preenchidos automaticamente — confira antes de adicionar.</span>
-    Fonte: <a href="https://www.wikidata.org/wiki/${info.id}" target="_blank" rel="noopener">${esc(info.game)} no Wikidata</a>`);
+  if (!t.game) { ++scan; titleHint(title, 'Não achei o nome do jogo no título: preencha o jogo e clique em REFAZER BUSCA.'); return; }
+  // tenta o jogo como saiu do título; se não achar, cada pedaço do título
+  const tries = [t.game, ...title.split(TITLE_SEP).filter((_, i) => i % 2 === 0).map(cleanPart)]
+    .filter((x, i, a) => x && x !== t.song && a.indexOf(x) === i);
+  await fillGameInfo(tries, t.console, msg => titleHint(title, msg));
 }
+// Busca o jogo (primeiro nome da lista que existir) e completa nome oficial, nomes alternativos, console, ano e compositor.
+// Se o jogo já está no banco, vale o que está cadastrado nele.
+async function fillGameInfo(tries, cons, hint) {
+  const my = ++scan;
+  hint('Buscando console, ano e compositor…');
+  let info = null, failed = false;
+  try {
+    for (const q of tries) { info = await wdGameInfo(q, cons); if (info || scan !== my) break; }
+  } catch (e) { failed = true; }
+  if (scan !== my) return;                // começou outra busca (ou o formulário mudou) no meio desta
+  const names = info ? [...tries.slice(0, 1), info.game] : tries.slice(0, 1);
+  const known = db.find(s => s.id !== editId && names.some(n => same(n, s.game) || altGameList(s).some(a => same(n, a))));
+  // sobras automáticas de uma busca anterior (de outro jogo) não podem ficar
+  if (info || known || !failed) ['aAltGame', 'aComp', 'aCons', 'aYear'].forEach(i => { if ($(i).value && $(i).value === auto[i]) { $(i).value = ''; $(i).classList.remove('auto'); } });
+  if (!info && !known) {
+    hint(`<span class="warn">${failed ? 'Não consegui buscar agora (sem conexão com o Wikidata?). Tente REFAZER BUSCA daqui a pouco.'
+      : 'Não encontrei o jogo no Wikidata: confira o nome do jogo e clique em REFAZER BUSCA, ou preencha à mão.'}</span>`);
+    return;
+  }
+  const game = known ? known.game : info.game;
+  autoFill('aGame', game);
+  // nomes alternativos: apelidos do Wikidata + o nome do jogo como veio no título do vídeo
+  const seen = new Set([canon($('aGame').value)]);
+  const alts = [...(known ? altGameList(known) : []), tries[0], ...(info ? [info.game, ...info.aliases] : [])]
+    .filter(x => { const k = x && canon(x); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  autoFill('aAltGame', alts.join('; '));
+  const useKnown = known && (!cons || norm(cons) === norm(known.console));   // mesmo jogo em outro console: ano pode ser outro
+  autoFill('aCons', useKnown ? known.console : dbConsole(cons || info && info.console || ''));
+  autoFill('aYear', useKnown ? known.year : info && info.year);
+  autoFill('aComp', known && known.composer ? compList(known).join('; ') : info ? info.composers.join('; ') : '');
+  const missing = [['aCons', 'console'], ['aYear', 'ano'], ['aComp', 'compositor']].filter(([i]) => !$(i).value.trim()).map(x => x[1]);
+  hint(`<span class="autotxt">Campos em amarelo preenchidos automaticamente — confira antes de adicionar.</span>` +
+    (missing.length ? `<br><span class="warn">Não encontrei: ${missing.join(', ')}. Preencha à mão.</span>` : '') +
+    (known ? `<br>Este jogo já está no banco: usei os dados cadastrados nele.` : '') +
+    (info ? `<br>Fonte: <a href="https://www.wikidata.org/wiki/${info.id}" target="_blank" rel="noopener">${esc(info.game)} no Wikidata</a>${info.composers.length ? ' e Wikipédia' : ''}` : ''));
+}
+// REFAZER BUSCA: usa o nome do jogo que está no formulário (já corrigido), sem mexer no que foi digitado à mão
+$('aRescan').onclick = async () => {
+  const game = $('aGame').value.trim(), song = $('aName').value.trim();
+  const hint = msg => { $('aTitle').innerHTML = `Busca por: <b>${esc(song ? song + ' — ' + game : game)}</b><br>${msg}`; $('aTitle').hidden = false; };
+  if (!game) { $('aTitle').innerHTML = '<span class="warn">Preencha o jogo de origem antes de refazer a busca.</span>'; $('aTitle').hidden = false; return; }
+  clearTimeout(titleTimer);
+  // console digitado à mão (ou escrito no título do vídeo): busca o ano do lançamento nele
+  const c = $('aCons').value.trim(), typed = c && c !== auto.aCons ? c : null;
+  $('aRescan').disabled = true;
+  try { await fillGameInfo([game], typed ? consoleByTag(typed) || typed : titleConsole, hint); }
+  finally { $('aRescan').disabled = false; }
+};
 function fetchTitle() {
   const id = ytId($('aLink').value);
-  if (!id) { titleFor = null; $('aTitle').hidden = true; return; }
+  if (!id) { titleFor = null; titleConsole = null; ++scan; $('aTitle').hidden = true; return; }
   if (id === titleFor) return;
-  titleFor = id;
+  titleFor = id; titleConsole = null; ++scan;
   $('aTitle').textContent = 'Buscando título do vídeo…'; $('aTitle').hidden = false;
   fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
     .then(r => r.ok ? r.json() : Promise.reject())
@@ -1050,7 +1114,7 @@ function fetchTitle() {
 }
 $('aLink').addEventListener('input', () => { clearTimeout(titleTimer); titleTimer = setTimeout(fetchTitle, 400); });
 function clearForm() {
-  editId = null; resetAuto(); titleFor = null; $('aTitle').hidden = true;
+  editId = null; resetAuto(); titleFor = null; titleConsole = null; ++scan; $('aTitle').hidden = true;
   ['aLink', 'aName', 'aAlt', 'aGame', 'aAltGame', 'aFranchise', 'aComp', 'aCons', 'aYear', 'aClip'].forEach(i => $(i).value = '');
   $('formTitle').textContent = 'Nova música'; $('aSave').textContent = 'ADICIONAR'; $('aCancel').hidden = true;
 }
@@ -1098,7 +1162,7 @@ $('aTest').onclick = async () => {
 };
 function editSong(id) {
   const s = db.find(x => x.id === id); if (!s) return;
-  editId = id; resetAuto(); titleFor = ytId(s.link); $('aTitle').hidden = true;
+  editId = id; resetAuto(); titleFor = ytId(s.link); titleConsole = null; ++scan; $('aTitle').hidden = true;
   $('aLink').value = s.link; $('aName').value = s.name; $('aGame').value = s.game; $('aCons').value = s.console; $('aYear').value = s.year; $('aClip').value = s.clip || ''; $('aAlt').value = s.alt || ''; $('aAltGame').value = s.altGame || ''; $('aComp').value = s.composer || ''; $('aFranchise').value = s.franchise || '';
   $('formTitle').textContent = 'Editando música'; $('aSave').textContent = 'SALVAR ALTERAÇÕES'; $('aCancel').hidden = false;
   window.scrollTo(0, 0);
