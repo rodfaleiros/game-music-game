@@ -174,6 +174,7 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
           <li>No modo EASY, agora dá para escolher quais categorias responder</li>
           <li>No Admin, botão para refazer a busca do jogo depois de corrigir os nomes</li>
           <li>No Admin, conferência dos dados em três bases, com aviso das discrepâncias</li>
+          <li>O ano de lançamento agora é sempre o dos EUA</li>
         </ul>
         <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
@@ -219,7 +220,7 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
     <label>Compositor(es) — separe com <b>;</b> (acertar qualquer um vale)
       <input id="aComp" placeholder="ex.: Koji Kondo; Kenta Nagata" autocomplete="off"></label>
     <label>Console<input id="aCons"></label>
-    <label>Ano de lançamento<input id="aYear" type="number" min="1950" max="2100"></label>
+    <label>Ano de lançamento (nos EUA; outra região só se não saiu lá)<input id="aYear" type="number" min="1950" max="2100"></label>
     <label>Início do trecho (opcional) — ex.: <b>1:30</b> ou <b>90</b>. Vazio = trecho aleatório a cada rodada
       <input id="aClip" placeholder="aleatório" autocomplete="off"></label>
     <div class="hint">Dica: um link do YouTube com tempo (ex.: <code>...&amp;t=95</code>) também define o início.</div>
@@ -605,7 +606,7 @@ function parseLibretro(text) {
     if (/\((aftermarket|unl|virtual console|beta|proto|sample|demo|pirate)|edition\)/i.test(c)) continue;
     const name = c.split(' (')[0].replace(/^(.*?), (The|An|A)\b/, '$2 $1'), region = (c.match(/\(([^)]*)\)/) || [])[1] || '', k = libKey(name);
     const l = m.get(k) || m.set(k, []).get(k);
-    if (!l.some(x => x.year === +y)) l.push({region, year: +y});
+    if (!l.some(x => x.year === +y && x.region === region)) l.push({region, year: +y});
   }
   return m;
 }
@@ -620,25 +621,33 @@ async function libInfo(names, cons) {
 const relFor = (rel, cons) => { const a = rel.filter(x => x.cons && x.cons.some(c => norm(c) === norm(cons))); return a.length ? a : rel.filter(x => !x.cons); };
 const compsFor = (list, cons) => { const a = relFor(list, cons); return [...new Set((a.length ? a : list).map(x => x.name))]; };
 const SOURCES = [['wd', 'Wikidata'], ['wiki', 'Wikipédia'], ['lib', 'Libretro']];
-// ano em que mais fontes concordam (empate: a ordem das fontes)
+// Vale sempre o ano de lançamento nos EUA (América do Norte ou mundial). As outras regiões só entram
+// quando nenhuma fonte tem data dos EUA para o console. → {us, lists: [[fonte, lançamentos], …]}
+const isUS = x => /\b(NA|US|USA|WW|World|North America)\b/.test(x.region);
+function yearLists(f, cons) {
+  const all = SOURCES.map(([k, n]) => [n, relFor(f[k].rel, cons)]).filter(([, l]) => l.length);
+  const us = all.map(([n, l]) => [n, l.filter(isUS)]).filter(([, l]) => l.length);
+  return us.length ? {us: true, lists: us} : {us: false, lists: all};
+}
+// ano em que mais fontes concordam (empate: a ordem das fontes); em cada fonte vale o primeiro lançamento
 function pickYear(f, cons, fallback) {
-  const lists = SOURCES.map(([k]) => relFor(f[k].rel, cons).map(x => x.year)).filter(l => l.length);
-  const cand = lists.map(l => Math.min(...l));
-  const votes = y => lists.filter(l => l.includes(y)).length;
-  return cand.length ? cand.reduce((a, b) => votes(b) > votes(a) ? b : a) : fallback;
+  const firsts = yearLists(f, cons).lists.map(([, l]) => Math.min(...l.map(x => x.year)));
+  const votes = y => firsts.filter(x => x === y).length;
+  return firsts.length ? firsts.reduce((a, b) => votes(b) > votes(a) ? b : a) : fallback;
 }
 // Confere {console, year, composer} com as fontes: {ok: ["Ano: Wikidata, …"], bad: ["Ano 1988: Libretro diz 1989 (USA)"]}
 function checkFacts(v, f) {
   const ok = [], bad = [], cons = v.console;
   const put = (label, val, res) => {                       // res = [[fonte, confere?, o que ela diz]]
-    const good = res.filter(x => x[1]).map(x => x[0]), no = label === 'Ano' && good.length > 1 ? [] : res.filter(x => !x[1]);   // ano confirmado por duas bases: a outra só tem a data de outra região
+    const good = res.filter(x => x[1]).map(x => x[0]), no = label.startsWith('Ano') && good.length > 1 ? [] : res.filter(x => !x[1]);   // ano confirmado por duas bases basta
     if (good.length) ok.push(`${label}: ${good.join(', ')}`);
     if (no.length) bad.push(`${label} ${val}: ` + no.map(x => `${x[0]} diz ${x[2]}`).join('; '));
   };
   const src = SOURCES.map(([k, n]) => [f[k], n]);
   if (cons) put('Console', cons, src.filter(([s]) => s.consoles && s.consoles.length).map(([s, n]) => [n, s.consoles.some(c => norm(c) === norm(cons)), s.consoles.slice(0, 6).join(', ')]));
-  if (v.year) put('Ano', v.year, src.map(([s, n]) => [n, relFor(s.rel, cons)]).filter(([, l]) => l.length).map(([n, l]) =>
-    [n, l.some(x => x.year === +v.year), [...new Map(l.map(x => [x.year, x.year + (x.region ? ` (${x.region})` : '')])).values()].slice(0, 4).join(', ')]));
+  const yl = yearLists(f, cons);
+  if (v.year) put(yl.us ? 'Ano (EUA)' : 'Ano', v.year, yl.lists.map(([n, l]) =>
+    [n, Math.min(...l.map(x => x.year)) === +v.year, [...new Map(l.map(x => [x.year, x.year + (x.region ? ` (${x.region})` : '')])).values()].slice(0, 4).join(', ')]));
   const mine = splitAlt(v.composer), eq = (a, b) => {
     if (sortWords(a) === sortWords(b)) return true;
     const x = canon(a).split(' '), y = canon(b).split(' ');           // "Jeff Briggs" = "Jeffery L. Briggs"
@@ -663,12 +672,14 @@ async function wdGameInfo(name, titleConsole) {
   }
   return best && wdSummary(name, titleConsole, best);
 }
+const WD_PLACE = {Q30: 'US', Q49: 'NA', Q13780930: 'WW', Q17: 'JP', Q46: 'EU'};   // onde saiu: EUA, América do Norte, mundo, Japão, Europa
 async function wdDetails(g) {
   const val = c => c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value;
   const plats = (g.claims.P400 || []).map(c => val(c) && val(c).id).filter(Boolean);
   const dates = (g.claims.P577 || []).map(c => ({
     year: parseInt(((val(c) || {}).time || '').slice(1, 5), 10),
     t: ((val(c) || {}).time || ''),
+    region: ((c.qualifiers && c.qualifiers.P291) || []).map(q => WD_PLACE[q.datavalue && q.datavalue.value.id]).filter(Boolean).join('/'),
     pl: ((c.qualifiers && c.qualifiers.P400) || []).map(q => q.datavalue && q.datavalue.value.id).filter(Boolean)
   })).filter(d => d.year > 1950).sort((a, b) => a.t.localeCompare(b.t));
   const compIds = (g.claims.P86 || []).map(c => val(c) && val(c).id).filter(Boolean).slice(0, 10);
@@ -683,7 +694,7 @@ async function wdSummary(name, titleConsole, {g, plats, dates, compIds, labels, 
   const page = ((g.sitelinks || {}).enwiki || {}).title;
   const facts = {
     wd: {consoles: [...new Set(plats.map(nameOf).filter(Boolean))], composers: compIds.map(id => ({cons: null, name: wdLabel(labels[id])})).filter(x => x.name),
-      rel: dates.map(d => ({cons: d.pl.length ? d.pl.map(nameOf) : null, region: '', year: d.year}))},
+      rel: dates.map(d => ({cons: d.pl.length ? d.pl.map(nameOf) : null, region: d.region, year: d.year}))},
     wiki: {consoles: [], composers: [], rel: []}, lib: {rel: []}
   };
   let failed = [];
