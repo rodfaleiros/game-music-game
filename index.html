@@ -93,6 +93,8 @@ button.hard{background:#c0392b}
 .combo li.on b{color:#fff}
 td,th{overflow-wrap:anywhere}
 .short{display:none}
+.chk button{padding:2px 10px;font-size:18px;margin-top:6px}
+table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
 @media (min-width:601px){table.lst th,table.lst td[data-l=Console],table.lst td[data-l=Ano],table.lst td[data-l=Fonte]{white-space:nowrap}}
 /* celular: nada pode ficar mais largo que a tela */
 @media (max-width:600px){
@@ -1156,11 +1158,12 @@ let editId = null;
 function drawList() {
   $('list').innerHTML = db.length
     ? `<table class="lst"><tr><th>Nome</th><th>Jogo</th><th>Compositor</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
-      db.map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}${s.check ? `<div class="warn" style="font-size:13px">⚠ Verificar:${s.check.map(x => `<br>• ${esc(x)}`).join('')}<br><button class="sec" style="padding:2px 10px;font-size:18px" onclick="checkDone('${s.id}')">JÁ VERIFIQUEI</button></div>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
+      db.map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr${s.check ? ' class="hasChk"' : ''}><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
       <td data-l="Compositor"${bad('Compositor')}>${w('Compositor')}${compList(s).length ? esc(compList(s).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console"${bad('Console')}>${w('Console')}${esc(s.console)}</td><td data-l="Ano"${bad('Ano')}>${w('Ano')}${esc(s.year)}</td>
       <td data-l="Fonte">${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
       <td style="white-space:nowrap"><button class="sec" style="padding:6px 10px" onclick="editSong('${s.id}')">Editar</button>
-      <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>`; }).join('') + `</table>`
+      <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>` +
+      (s.check ? `<tr class="chk"><td colspan="7" class="warn">⚠ Verificar:${s.check.map(x => `<br>• ${esc(x)}`).join('')}<br><button class="sec" onclick="checkDone('${s.id}')">JÁ VERIFIQUEI</button></td></tr>` : ''); }).join('') + `</table>`
     : '<p class="status">Nenhuma música cadastrada ainda.</p>';
 }
 // Ao colar um link do YouTube: lê o título do vídeo (nome da música, jogo, às vezes o console)
