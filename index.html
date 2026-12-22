@@ -74,6 +74,13 @@ button.hard{background:#c0392b}
 .opts{display:grid;gap:14px;max-width:460px;margin:24px auto}
 .opts label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;color:var(--tx);font:400 30px/1.1 'VT323',ui-monospace,monospace}
 .opts select{width:96px;flex:none;margin:0;padding:8px 12px;font:inherit;text-align:center}
+.dbinfo{text-align:center;margin:20px auto;max-width:520px}
+.dbinfo p{margin:6px 0}
+.dbinfo b{color:var(--ok);font-size:20px}
+.dbwarn{border:2px solid #f5c542;border-radius:12px;padding:10px 14px;color:#f5c542}
+.dbwarn button{margin-top:6px;font-size:24px;padding:8px 20px}
+.about .dbtotal{display:inline-block;margin:6px 0;padding:6px 12px;border:1px solid var(--ok);border-radius:8px;color:var(--tx)}
+.about .dbtotal b{color:var(--ok);font-size:18px}
 .modehint{text-align:center;color:var(--mut);font-size:14px;margin-top:-8px}
 /* escolha das categorias (modo EASY) */
 .cats{display:grid;gap:10px;max-width:420px;margin:0 auto}
@@ -175,11 +182,19 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
       <div class="opts">
         <label>Quantidade de rodadas<select id="optRounds"></select></label>
         <label>Quantidade de jogadores<select id="optPlayers"></select></label>
+        <label>Lançadas a partir de<select id="optFrom"></select></label>
+        <label>Lançadas até<select id="optTo"></select></label>
+        <p class="status" id="optInfo" style="margin:0" aria-live="polite"></p>
+      </div>
+      <div class="dbinfo">
+        <p id="dbCount" class="status"></p>
+        <div class="dbwarn" id="dbWarn" hidden></div>
       </div>
       <div class="card about">
         <p class="aboutTitle">GAME MUSIC GAME</p>
         <p>by Rodrigo Faleiros - <a href="https://instagram.com/rodfaleiros" target="_blank" rel="noopener">instagram.com/rodfaleiros</a></p>
-        <p><b>Versão atual: 1.2.3 - 22/12/2026</b></p>
+        <p><b>Versão atual: 1.2.4 - 22/12/2026</b></p>
+        <p class="dbtotal" id="dbTotal" hidden></p>
         <p>Alterações:</p>
         <ul>
           <li>No modo EASY, agora dá para escolher quais categorias responder</li>
@@ -189,6 +204,8 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
           <li>Agora dá para escolher a quantidade de jogadores (1 a 4)</li>
           <li>Se a música não carregar, aparece um botão para trocar por outra</li>
           <li>Compositor: sobrenome + nome também vale (Kondo Koji = Koji Kondo), assim como pseudônimos cadastrados</li>
+          <li>Agora dá para escolher o período de lançamento das músicas</li>
+          <li>A tela inicial mostra quantas músicas estão carregadas e avisa se faltar alguma</li>
         </ul>
         <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
@@ -243,8 +260,11 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
   </div>
   <div class="row"><button class="sec" id="checkAll">CONFERIR BANCO</button></div>
   <p class="status" id="checkMsg">Compara as músicas com Wikidata, Wikipédia e Libretro e anota as discrepâncias na lista.</p>
-  <div class="row"><label style="width:260px;margin:0">Ordenar músicas por
+  <div class="row"><label style="flex:1 1 260px;max-width:420px;margin:0">Buscar músicas
+    <input id="search" type="search" placeholder="jogo, música, compositor, console, ano…" autocomplete="off"></label>
+  <label style="width:260px;margin:0">Ordenar músicas por
     <select id="sortBy"><option value="">Ordem de cadastro</option><option value="name">Nome</option><option value="console">Console</option><option value="game">Jogo</option><option value="year">Ano</option><option value="composer">Compositor</option></select></label></div>
+  <p class="status" id="listCount" aria-live="polite"></p>
   <div class="card tbl"><div id="list"></div></div>
   <div class="row">
     <button class="sec" id="exp">EXPORTAR musicas.json</button>
@@ -296,8 +316,56 @@ const dbLoaded = (async () => {
     catch (e) { db = Array.isArray(local) ? local : []; }
   }
   if (isAdmin) drawList();
+  drawHome();
+  checkSite();
 })();
-function saveDb() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Não foi possível salvar no navegador.'); } }
+
+// ---- Tela inicial: músicas carregadas neste navegador × músicas no site ----
+let siteDbNow = null, siteChecked = 0;   // banco que está no site agora (lido sem usar nada guardado no navegador)
+async function checkSite() {
+  siteChecked = Date.now();
+  try {
+    const r = await fetch('musicas.json?t=' + Date.now(), {cache: 'no-store'}), d = r.ok ? await r.json() : null;
+    if (Array.isArray(d)) siteDbNow = d;
+  } catch (e) {}
+  drawHome();
+}
+const plural = n => `${n} música${n === 1 ? '' : 's'}`;
+function drawHome() {
+  $('dbCount').innerHTML = `Músicas carregadas no seu navegador: <b>${db.length}</b>`;
+  $('dbTotal').hidden = !siteDbNow;
+  if (siteDbNow) $('dbTotal').innerHTML = `Músicas no banco de dados do jogo: <b>${siteDbNow.length}</b>`;
+  const diff = siteDbNow && siteDbNow.length !== db.length;
+  $('dbWarn').hidden = !diff;
+  if (diff) $('dbWarn').innerHTML = `⚠ O banco do jogo tem ${plural(siteDbNow.length)}, mas o seu navegador está com ${db.length}.<br>` + (isAdmin
+    ? 'Este navegador usa a cópia do Admin. Para ficar igual ao site, use RECARREGAR BANCO DO SITE na aba ADMIN.'
+    : 'Aperte Ctrl + F5 para recarregar a página, ou use o botão:<br><button onclick="useSiteDb()">ATUALIZAR MÚSICAS</button>');
+  fillYears();
+}
+function useSiteDb() { if (siteDbNow) { db = siteDbNow; drawHome(); } }
+// página aberta há muito tempo: confere de novo quando a pessoa volta para ela na tela inicial
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('modePick').hidden && Date.now() - siteChecked > 60000) checkSite(); });
+
+// ---- Período de lançamento: do ano mais antigo ao mais recente do banco ----
+let yearFrom = null, yearTo = null;      // null = a ponta do banco (acompanha músicas novas)
+const yearsRange = () => { const y = db.map(s => +s.year).filter(y => y > 0); return y.length ? [Math.min(...y), Math.max(...y)] : null; };
+const songsInPeriod = () => db.filter(s => (yearFrom == null || +s.year >= yearFrom) && (yearTo == null || +s.year <= yearTo));
+function fillYears() {
+  const rg = yearsRange();
+  if (yearFrom != null && (!rg || yearFrom <= rg[0] || yearFrom > rg[1])) yearFrom = null;
+  if (yearTo != null && (!rg || yearTo >= rg[1] || yearTo < rg[0])) yearTo = null;
+  const opts = sel => rg ? Array.from({length: rg[1] - rg[0] + 1}, (_, i) => rg[0] + i).map(y => `<option${y === sel ? ' selected' : ''}>${y}</option>`).join('') : '';
+  $('optFrom').innerHTML = opts(yearFrom ?? (rg && rg[0])); $('optTo').innerHTML = opts(yearTo ?? (rg && rg[1]));
+  const n = songsInPeriod().length, need = $('optRounds').value * $('optPlayers').value;
+  $('optInfo').textContent = !db.length ? '' : !n ? 'Nenhuma música nesse período. Escolha outros anos.'
+    : `${plural(n)} nesse período` + (n < need ? `. A partida usa ${need}, então algumas vão se repetir.` : '');
+  $('goEasy').disabled = $('goHard').disabled = !!db.length && !n;
+}
+// se os anos se cruzarem, o outro acompanha
+$('optFrom').onchange = () => { yearFrom = +$('optFrom').value; if (yearFrom > +$('optTo').value) yearTo = yearFrom; fillYears(); };
+$('optTo').onchange = () => { yearTo = +$('optTo').value; if (yearTo < +$('optFrom').value) yearFrom = yearTo; fillYears(); };
+$('optRounds').onchange = $('optPlayers').onchange = () => fillYears();
+function saveDb() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Não foi possível salvar no navegador.'); } drawHome(); }
 
 /* ---------- Pontuação ---------- */
 const norm = s => (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -1078,8 +1146,10 @@ numOpts('optRounds', 9, nRounds); numOpts('optPlayers', 4, nPlayers);
 
 // sorteia uma música que ainda não saiu nesta partida
 function newSong() {
-  let pool = db.filter(s => !used.includes(s.id));
-  if (!pool.length) { used = []; pool = db; }
+  const all = songsInPeriod();
+  let pool = all.filter(s => !used.includes(s.id));
+  // acabaram as músicas do período: recomeça, sem repetir a que acabou de sair
+  if (!pool.length) { used = []; pool = all.length > 1 && cur ? all.filter(s => s.id !== cur.id) : all; }
   cur = pool[Math.floor(Math.random() * pool.length)];
   used.push(cur.id);
   roundStart = null; plays = 0; ready = false;
@@ -1092,6 +1162,7 @@ async function beginRound() {
   $('gmsg').textContent = '';
   await dbLoaded;
   if (!db.length) { $('gmsg').textContent = isAdmin ? 'O banco está vazio. Adicione músicas na aba ADMIN.' : 'Não consegui carregar as músicas do jogo. Tente recarregar a página.'; return; }
+  if (!songsInPeriod().length) { $('gmsg').textContent = 'Nenhuma música nesse período. Escolha outros anos na tela inicial.'; return; }
   if (!scores.length) { nRounds = +$('optRounds').value; nPlayers = +$('optPlayers').value; }
   locked = false; loadFailed = false;
   newSong();
@@ -1216,6 +1287,7 @@ function newGame() {
   $('final').hidden = true; $('board').hidden = true; $('round').hidden = true;
   $('start').hidden = true; $('catPick').hidden = true; $('modePick').hidden = false;
   $('startWrap').hidden = false; $('status').textContent = '';
+  checkSite();
 }
 
 $('cats').innerHTML = EASY_CATS.map(c => `<button type="button" role="checkbox">${c.label}<small>até ${c.max}</small></button>`).join('');
@@ -1241,10 +1313,19 @@ function sortedDb() {
   const cmp = (a, b, f) => String(a[f] || '').localeCompare(String(b[f] || ''), 'pt-BR', {numeric: true, sensitivity: 'base'});
   return [...db].sort((a, b) => cmp(a, b, k) || cmp(a, b, 'game') || cmp(a, b, 'name'));
 }
+// Busca: mostra as músicas que têm todas as palavras digitadas, em qualquer campo (sem ligar para acentos e maiúsculas)
+$('search').oninput = () => drawList();
+function foundDb() {
+  const words = plain($('search').value).split(' ').filter(Boolean), list = sortedDb();
+  if (!words.length) return list;
+  return list.filter(s => { const t = plain([s.name, s.alt, s.game, s.altGame, s.franchise, s.composer, s.console, s.year].join(' ')); return words.every(w => t.includes(w)); });
+}
 function drawList() {
-  $('list').innerHTML = db.length
+  const found = foundDb();
+  $('listCount').textContent = !db.length ? '' : found.length === db.length ? plural(db.length) : `${found.length} de ${plural(db.length)}`;
+  $('list').innerHTML = db.length && !found.length ? '<p class="status">Nenhuma música encontrada.</p>' : db.length
     ? `<table class="lst"><tr><th>Nome</th><th>Jogo</th><th>Compositor</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
-      sortedDb().map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr${s.check ? ' class="hasChk"' : ''}><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
+      found.map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr${s.check ? ' class="hasChk"' : ''}><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
       <td data-l="Compositor"${bad('Compositor')}>${w('Compositor')}${compList(s).length ? esc(splitAlt(s.composer).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console"${bad('Console')}>${w('Console')}${esc(s.console)}</td><td data-l="Ano"${bad('Ano')}>${w('Ano')}${esc(s.year)}</td>
       <td data-l="Fonte">${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
       <td style="white-space:nowrap"><button class="sec" style="padding:6px 10px" onclick="editSong('${s.id}')">Editar</button>
