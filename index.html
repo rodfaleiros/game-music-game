@@ -67,6 +67,13 @@ input.auto{border-color:#f5c542;background:#2a2716}
 button.easy{background:#2e9e5b}
 button.hard{background:#c0392b}
 .modehint{text-align:center;color:var(--mut);font-size:14px;margin-top:-8px}
+/* escolha das categorias (modo EASY) */
+.cats{display:grid;gap:10px;max-width:420px;margin:0 auto}
+.cats button{display:flex;align-items:center;gap:12px;font-size:28px;padding:10px 16px;text-align:left;background:var(--card);border:2px solid #3a3a55;color:var(--mut)}
+.cats button::before{content:'';flex:none;width:22px;height:22px;border-radius:5px;border:2px solid #6a6a8a;font:700 18px/22px system-ui,sans-serif;text-align:center}
+.cats button small{margin-left:auto;font-size:20px;opacity:.8;white-space:nowrap}
+.cats button[aria-checked=true]{border-color:#2e9e5b;color:var(--tx)}
+.cats button[aria-checked=true]::before{content:'✓';background:#2e9e5b;border-color:#2e9e5b;color:#fff}
 /* lista de opções com autocompletar (modo EASY) */
 .combo{position:relative}
 .combo input{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
@@ -132,11 +139,11 @@ td,th{overflow-wrap:anywhere}
       <label>5. Compositor<input id="fComp" autocomplete="off"></label>
     </div>
     <div class="card" id="fieldsEasy" hidden>
-      <label>1. Console<select id="eCons"></select></label>
-      <label>2. Jogo de origem<div class="combo"><input id="eGame" autocomplete="off" placeholder="escolha ou digite"></div></label>
-      <label>3. Nome da música<div class="combo"><input id="eName" autocomplete="off" placeholder="escolha ou digite"></div></label>
-      <label>4. Ano de lançamento<input id="eYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
-      <label>5. Compositor<div class="combo"><input id="eComp" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label><span class="num">1</span>. Console<select id="eCons"></select></label>
+      <label><span class="num">2</span>. Jogo de origem<div class="combo"><input id="eGame" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label><span class="num">3</span>. Nome da música<div class="combo"><input id="eName" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label><span class="num">4</span>. Ano de lançamento<input id="eYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
+      <label><span class="num">5</span>. Compositor<div class="combo"><input id="eComp" autocomplete="off" placeholder="escolha ou digite"></div></label>
     </div>
     <div class="row"><button id="reveal">REVELAR RESPOSTAS</button></div>
     <div class="card" id="result" hidden></div>
@@ -152,14 +159,24 @@ td,th{overflow-wrap:anywhere}
       <div class="card about">
         <p class="aboutTitle">GAME MUSIC GAME</p>
         <p>by Rodrigo Faleiros - <a href="https://instagram.com/rodfaleiros" target="_blank" rel="noopener">instagram.com/rodfaleiros</a></p>
-        <p><b>Versão atual: 1.1 - 20/12/2026</b></p>
+        <p><b>Versão atual: 1.2 - 21/12/2026</b></p>
         <p>Alterações:</p>
+        <ul>
+          <li>No modo EASY, agora dá para escolher quais categorias responder</li>
+        </ul>
+        <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
           <li>Adicionado o modo EASY</li>
           <li>Adicionado o campo COMPOSITOR</li>
           <li>Tela de bloqueio no Android não dedura mais a resposta</li>
         </ul>
       </div>
+    </div>
+    <div id="catPick" hidden>
+      <h2 style="text-align:center">O que vocês querem responder?</h2>
+      <div class="cats" id="cats"></div>
+      <p class="status" id="catInfo"></p>
+      <div class="row"><button id="catBack" class="sec">VOLTAR</button><button id="catGo" class="easy">JOGAR</button></div>
     </div>
     <button id="start" class="big" hidden>START</button>
   </div>
@@ -703,6 +720,33 @@ const MODE = {
   hard: {max: 38, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['fName', 'fGame', 'fCons', 'fYear', 'fComp']},
   easy: {max: 28, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['eCons', 'eGame', 'eName', 'eYear', 'eComp']}
 };
+// Categorias do EASY, na ordem da tela. k = posição nos pontos [nome, jogo, console, ano, compositor].
+// on = escolhida para a partida; a escolha continua marcada ao jogar de novo.
+const EASY_CATS = [
+  {field: 'eCons', label: 'Console', k: 2, max: EASY_PTS, on: true},
+  {field: 'eGame', label: 'Nome do jogo', k: 1, max: EASY_PTS, on: true},
+  {field: 'eName', label: 'Nome da música', k: 0, max: EASY_PTS, on: true},
+  {field: 'eYear', label: 'Ano', k: 3, max: 8, on: true},
+  {field: 'eComp', label: 'Compositor', k: 4, max: EASY_PTS, on: true}
+];
+// o HARD sempre joga com tudo
+const catOn = k => mode === 'hard' || EASY_CATS.some(c => c.k === k && c.on);
+const roundMax = () => mode === 'hard' ? MODE.hard.max : EASY_CATS.reduce((t, c) => t + (c.on ? c.max : 0), 0);
+function drawCats() {
+  [...$('cats').children].forEach((b, i) => b.setAttribute('aria-checked', EASY_CATS[i].on));
+  const any = EASY_CATS.some(c => c.on);
+  $('catGo').disabled = !any;
+  $('catInfo').textContent = any ? `Cada rodada vale até ${roundMax()} pontos` : 'Escolha pelo menos uma categoria';
+}
+// mostra só os campos escolhidos, numerados de 1 em diante
+function showEasyFields() {
+  let n = 0;
+  EASY_CATS.forEach(c => {
+    const lab = $(c.field).closest('label');
+    lab.hidden = !c.on;
+    if (c.on) lab.querySelector('.num').textContent = ++n;
+  });
+}
 
 const uniq = list => { const m = new Map(); list.forEach(x => { const k = norm(x); if (k && !m.has(k)) m.set(k, String(x).trim()); }); return [...m.values()].sort((a, b) => a.localeCompare(b)); };
 function consoles() { return uniq(db.map(s => s.console)); }
@@ -812,6 +856,7 @@ async function beginRound() {
   [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).value = '');
   fillConsoles();
   $('fieldsHard').hidden = mode !== 'hard'; $('fieldsEasy').hidden = mode !== 'easy';
+  if (mode === 'easy') showEasyFields();
   setFields(false);
   $('result').hidden = true;
   $('round').hidden = false; $('startWrap').hidden = true;
@@ -864,11 +909,11 @@ function reveal() {
     rows = [['Nome', a.name, cur.name, 10, 0], ['Jogo', a.game, cur.game, 7, 1], ['Console', a.cons, cur.console, 3, 2],
             ['Ano', a.year, cur.year, 8, 3], ['Compositor', a.comp, comps, 10, 4]];
   }
-  const total = p.reduce((x, y) => x + y, 0), max = MODE[mode].max;
+  const total = p.reduce((x, y) => x + y, 0), max = roundMax();
   scores.push({p, total, max, name: cur.name});
   $('result').innerHTML = `<h2 style="margin-top:0">Respostas</h2>
     <table class="ans"><tr><th></th><th>Sua resposta</th><th>Resposta correta</th><th>Pontos</th></tr>` +
-    rows.map(([lbl, mine, ok, mx, k], i) => `<tr><td class="lbl">${i + 1}. ${lbl}</td>
+    rows.filter(row => catOn(row[4])).map(([lbl, mine, ok, mx, k], i) => `<tr><td class="lbl">${i + 1}. ${lbl}</td>
       <td class="mine">${String(mine).trim() ? esc(mine) : '<span class="hint">—</span>'}</td><td class="ok"><b>${esc(ok || '—')}</b></td>
       <td class="${p[k] === mx ? 'full' : p[k] ? 'part' : 'zero'}">+${p[k]}</td></tr>`).join('') +
     `<tr class="tot"><td colspan="3">Total da rodada</td><td class="pts">${total} / ${max}</td></tr></table>`;
@@ -876,14 +921,15 @@ function reveal() {
   r++;
   drawBoard();
   $('start').textContent = r >= 6 ? 'VER PLACAR FINAL' : 'PRÓXIMA RODADA';
-  $('start').hidden = false; $('modePick').hidden = true;
+  $('start').hidden = false; $('modePick').hidden = true; $('catPick').hidden = true;
   $('startWrap').hidden = false;
 }
 
 // Placar: uma tabela por player (PLAYER 1 = rodadas 1, 3, 5; PLAYER 2 = rodadas 2, 4, 6)
 function drawBoard() {
   $('board').hidden = false;
-  const H = [['Rodada', '#'], ['Nome', 'Mús'], ['Jogo', 'Jogo'], ['Console', 'Cons'], ['Ano', 'Ano'], ['Compositor', 'Comp'], ['Total', 'Tot']];
+  const H = [['Rodada', '#'], ['Nome', 'Mús'], ['Jogo', 'Jogo'], ['Console', 'Cons'], ['Ano', 'Ano'], ['Compositor', 'Comp'], ['Total', 'Tot']]
+    .filter((_, i) => i < 1 || i > 5 || catOn(i - 1));
   const head = '<tr>' + H.map(([l, s]) => `<th><span class="long">${l}</span><span class="short">${s}</span></th>`).join('') + '</tr>';
   const table = pl => {
     const idx = scores.map((_, i) => i).filter(i => i % 2 === pl);
@@ -891,9 +937,9 @@ function drawBoard() {
     return `<div class="card board"><h2>PLAYER ${pl + 1}</h2>
       <table>${head}` +
       (idx.length
-        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td>${s.p.map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
-        : `<tr><td colspan="7" class="hint">Ainda não jogou.</td></tr>`) +
-      `<tr class="sum"><td colspan="6">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
+        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td>${s.p.filter((_, k) => catOn(k)).map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
+        : `<tr><td colspan="${H.length}" class="hint">Ainda não jogou.</td></tr>`) +
+      `<tr class="sum"><td colspan="${H.length - 1}">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
   };
   $('board').innerHTML = table(0) + table(1);
 }
@@ -916,11 +962,15 @@ function showFinal() {
 function newGame() {
   r = 0; scores = []; used = []; cur = null;
   $('final').hidden = true; $('board').hidden = true; $('round').hidden = true;
-  $('start').hidden = true; $('modePick').hidden = false;
+  $('start').hidden = true; $('catPick').hidden = true; $('modePick').hidden = false;
   $('startWrap').hidden = false; $('status').textContent = '';
 }
 
-$('goEasy').onclick = () => { mode = 'easy'; beginRound(); };
+$('cats').innerHTML = EASY_CATS.map(c => `<button type="button" role="checkbox">${c.label}<small>até ${c.max}</small></button>`).join('');
+[...$('cats').children].forEach((b, i) => b.onclick = () => { EASY_CATS[i].on = !EASY_CATS[i].on; drawCats(); });
+$('goEasy').onclick = () => { mode = 'easy'; drawCats(); $('gmsg').textContent = ''; $('modePick').hidden = true; $('catPick').hidden = false; };
+$('catBack').onclick = () => { $('gmsg').textContent = ''; $('catPick').hidden = true; $('modePick').hidden = false; };
+$('catGo').onclick = beginRound;
 $('goHard').onclick = () => { mode = 'hard'; beginRound(); };
 $('start').onclick = () => (r >= 6 ? showFinal() : beginRound());
 $('play').onclick = play;
