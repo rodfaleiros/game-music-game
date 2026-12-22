@@ -6,7 +6,7 @@ Ouça um trecho de 10 segundos (até 3 vezes) e responda: nome da música, jogo,
 **Jogar:** https://rodfaleiros.github.io/game-music-game/
 
 ## Como funciona
-- No começo, escolha a quantidade de rodadas por jogador (1 a 9, padrão 3), a de jogadores (1 a 4, padrão 2) e o modo: **EASY** ou **HARD**.
+- No começo, escolha a quantidade de rodadas por jogador (1 a 9, padrão 3), a de jogadores (1 a 4, padrão 2), o período de lançamento das músicas e o modo: **EASY** ou **HARD**.
 - Se a música não carregar, o botão **I AM ERROR!** troca por outra, na vez do mesmo jogador.
 - **HARD** (digitar): nome 10, jogo 7, console 3, ano 8, compositor 10 (máx. 38 por rodada).
   Erros de digitação, maiúsculas, acentos, numerais romanos e "&/and" são tolerados.
