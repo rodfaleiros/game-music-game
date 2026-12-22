@@ -72,6 +72,9 @@ button.hard{background:#c0392b}
 .cats button{display:flex;align-items:center;gap:12px;font-size:28px;padding:10px 16px;text-align:left;background:var(--card);border:2px solid #3a3a55;color:var(--mut)}
 .cats button::before{content:'';flex:none;width:22px;height:22px;border-radius:5px;border:2px solid #6a6a8a;font:700 18px/22px system-ui,sans-serif;text-align:center}
 .cats button small{margin-left:auto;font-size:20px;opacity:.8;white-space:nowrap}
+/* título da coluna "até 5 / até 8": 78px = o dobro da distância do centro dos números até a borda */
+.catsHead{max-width:420px;margin:0 auto 6px}
+.catsHead span{display:block;width:78px;margin-left:auto;text-align:center;font:18px/1 'VT323',ui-monospace,monospace;color:var(--mut)}
 .cats button[aria-checked=true]{border-color:#2e9e5b;color:var(--tx)}
 .cats button[aria-checked=true]::before{content:'✓';background:#2e9e5b;border-color:#2e9e5b;color:#fff}
 /* lista de opções com autocompletar (modo EASY) */
@@ -174,6 +177,7 @@ td,th{overflow-wrap:anywhere}
     </div>
     <div id="catPick" hidden>
       <h2 style="text-align:center">O que vocês querem responder?</h2>
+      <div class="catsHead"><span>pontuação por rodada</span></div>
       <div class="cats" id="cats"></div>
       <p class="status" id="catInfo"></p>
       <div class="row"><button id="catBack" class="sec">VOLTAR</button><button id="catGo" class="easy">JOGAR</button></div>
