@@ -39,7 +39,9 @@ th,td{padding:6px 8px;border-bottom:1px solid #2c2c44;text-align:left}
 .board td:last-child,.board th:last-child{text-align:right}
 .board .sum td{border-bottom:0;font-weight:700;padding-top:10px}
 .pts{color:var(--ok);font-weight:700}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+#ierror{font-size:clamp(34px,9vw,48px);padding:12px 36px;background:var(--bad);line-height:1}
+#ierror small{display:block;margin-top:8px;font:400 16px/1.3 system-ui,sans-serif;letter-spacing:0}
 .win{font-size:clamp(44px,11vw,80px);text-align:center;margin:24px 0;color:var(--ok)}
 .msg{color:var(--bad);text-align:center}
 .msg.ok{color:var(--ok)}
@@ -69,6 +71,9 @@ label.bad input{border-color:var(--bad);background:#33191d}
 .modes small{display:block;font-size:20px;opacity:.8}
 button.easy{background:#2e9e5b}
 button.hard{background:#c0392b}
+.opts{display:grid;gap:14px;max-width:460px;margin:24px auto}
+.opts label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;color:var(--tx);font:400 30px/1.1 'VT323',ui-monospace,monospace}
+.opts select{width:96px;flex:none;margin:0;padding:8px 12px;font:inherit;text-align:center}
 .modehint{text-align:center;color:var(--mut);font-size:14px;margin-top:-8px}
 /* escolha das categorias (modo EASY) */
 .cats{display:grid;gap:10px;max-width:420px;margin:0 auto}
@@ -124,6 +129,8 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
   table.lst td{border:0;padding:2px 0}
   table.lst td[data-l]::before{content:attr(data-l) ': ';color:var(--mut)}
   .cols{grid-template-columns:1fr}
+  .opts{gap:10px}
+  .opts label{font-size:24px}
   .modes button{min-width:0;flex:1 1 140px;padding:14px 20px}
   #play{font-size:26px!important;padding:10px 24px!important}
   button.big{padding:14px 32px}
@@ -139,7 +146,7 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
   <div class="msg" id="gmsg"></div>
 
   <div id="round" hidden>
-    <div class="row"><button id="play" style="font-size:34px;padding:12px 48px">PLAY</button></div>
+    <div class="row"><button id="play" style="font-size:34px;padding:12px 48px">PLAY</button><button id="ierror" hidden>I AM ERROR!<small>Aperte para recarregar</small></button></div>
     <div class="card" id="fieldsHard">
       <label>1. Nome da música<input id="fName" autocomplete="off"></label>
       <label>2. Jogo de origem<input id="fGame" autocomplete="off"></label>
@@ -165,15 +172,22 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
         <button id="goHard" class="hard">HARD<small>digite as respostas</small></button>
       </div>
       <p class="modehint">EASY: cada acerto vale 5 (jogo da mesma franquia vale 2) · HARD: quanto mais perto do nome certo, mais pontos</p>
+      <div class="opts">
+        <label>Quantidade de rodadas<select id="optRounds"></select></label>
+        <label>Quantidade de jogadores<select id="optPlayers"></select></label>
+      </div>
       <div class="card about">
         <p class="aboutTitle">GAME MUSIC GAME</p>
         <p>by Rodrigo Faleiros - <a href="https://instagram.com/rodfaleiros" target="_blank" rel="noopener">instagram.com/rodfaleiros</a></p>
-        <p><b>Versão atual: 1.2.1 - 21/12/2026</b></p>
+        <p><b>Versão atual: 1.2.2 - 22/12/2026</b></p>
         <p>Alterações:</p>
         <ul>
           <li>No modo EASY, agora dá para escolher quais categorias responder</li>
           <li>O ano de lançamento agora é sempre o dos EUA</li>
           <li>O botão REVELAR RESPOSTAS só aparece depois do primeiro PLAY e de começar a responder</li>
+          <li>Agora dá para escolher a quantidade de rodadas (1 a 9)</li>
+          <li>Agora dá para escolher a quantidade de jogadores (1 a 4)</li>
+          <li>Se a música não carregar, aparece um botão para trocar por outra</li>
         </ul>
         <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
@@ -755,7 +769,8 @@ function ensureYT() {
         onError: e => {
           ytErr = e.data;
           ytSubs.slice().forEach(f => f('err'));
-          if (playing) { stopAll(); $('gmsg').textContent = errMsg(new Error('yt' + e.data)); }
+          if (playing && src && src.owner === 'game') { stopAll(); plays--; songFailed(new Error('yt' + e.data)); }   // não tocou: devolve o PLAY
+          else if (playing) { stopAll(); $('gmsg').textContent = errMsg(new Error('yt' + e.data)); }
         }
       }
     });
@@ -903,6 +918,10 @@ function showMediaOff() { if (cover) cover.pause(); }
 /* ---------- Estado do jogo ---------- */
 let r = 0, scores = [], used = [], cur = null, roundStart = null, plays = 0, locked = true, playing = false, ready = false;
 let loadFailed = false;   // a música da rodada não carregou
+// r conta as vezes jogadas (todos os jogadores somados); cada jogador joga nRounds rodadas
+let nRounds = 3, nPlayers = 2;
+const turns = () => nRounds * nPlayers;
+const playerOf = i => i % nPlayers, roundOf = i => Math.floor(i / nPlayers) + 1;
 let mode = 'hard';   // 'easy' ou 'hard', escolhido no começo da partida
 const MODE = {
   hard: {max: 38, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['fName', 'fGame', 'fCons', 'fYear', 'fComp']},
@@ -1027,56 +1046,75 @@ combo('eComp', allComposers);
 function refreshPlay() {
   $('play').textContent = `PLAY (${3 - plays} restante${3 - plays === 1 ? '' : 's'})`;
   $('play').disabled = locked || !ready || plays >= 3 || playing;
+  $('play').hidden = loadFailed; $('ierror').hidden = !loadFailed;
   showReveal();
 }
 // REVELAR RESPOSTAS só aparece depois que o primeiro PLAY termina e algum campo começa a ser preenchido
-// (ou se a música não carregar, para dar para pular a rodada). Depois que aparece, fica até o fim da rodada.
+// Depois que aparece, fica até o fim da rodada.
 function showReveal() {
   if (locked || !$('reveal').hidden) return;
-  if (loadFailed || (plays > 0 && !playing && MODE[mode].fields.some(i => $(i).value))) $('reveal').hidden = false;
+  if (!loadFailed && plays > 0 && !playing && MODE[mode].fields.some(i => $(i).value)) $('reveal').hidden = false;
 }
 [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).addEventListener('input', showReveal));
 function setFields(on) { [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).disabled = !on); }
-function who(i) { return i % 2 === 0 ? 'PLAYER 1' : 'PLAYER 2'; }
+const who = i => 'PLAYER ' + (playerOf(i) + 1);
+const numOpts = (id, max, def) => { $(id).innerHTML = Array.from({length: max}, (_, i) => `<option${i + 1 === def ? ' selected' : ''}>${i + 1}</option>`).join(''); };
+numOpts('optRounds', 9, nRounds); numOpts('optPlayers', 4, nPlayers);
+
+// sorteia uma música que ainda não saiu nesta partida
+function newSong() {
+  let pool = db.filter(s => !used.includes(s.id));
+  if (!pool.length) { used = []; pool = db; }
+  cur = pool[Math.floor(Math.random() * pool.length)];
+  used.push(cur.id);
+  roundStart = null; plays = 0; ready = false;
+  [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).value = '');
+  setFields(false);
+  $('reveal').hidden = true;
+}
 
 async function beginRound() {
   $('gmsg').textContent = '';
   await dbLoaded;
   if (!db.length) { $('gmsg').textContent = isAdmin ? 'O banco está vazio. Adicione músicas na aba ADMIN.' : 'Não consegui carregar as músicas do jogo. Tente recarregar a página.'; return; }
-  let pool = db.filter(s => !used.includes(s.id));
-  if (!pool.length) { used = []; pool = db; }
-  cur = pool[Math.floor(Math.random() * pool.length)];
-  used.push(cur.id);
-  roundStart = null; plays = 0; locked = false; ready = false;
+  if (!scores.length) { nRounds = +$('optRounds').value; nPlayers = +$('optPlayers').value; }
+  locked = false; loadFailed = false;
+  newSong();
   stopAll();
-  [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).value = '');
   fillConsoles();
   $('fieldsHard').hidden = mode !== 'hard'; $('fieldsEasy').hidden = mode !== 'easy';
   if (mode === 'easy') showEasyFields();
-  setFields(false);
   $('result').hidden = true;
   $('round').hidden = false; $('startWrap').hidden = true;
-  $('reveal').disabled = false; $('reveal').hidden = true; loadFailed = false;
-  $('status').textContent = `Modo ${mode.toUpperCase()} — Rodada ${r + 1} de 6 — vez do ${who(r)}`;
+  $('reveal').disabled = false;
+  $('status').textContent = `Modo ${mode.toUpperCase()} — Rodada ${roundOf(r)} de ${nRounds}${nPlayers > 1 ? ' — vez do ' + who(r) : ''}`;
   await loadRound();
 }
 
 // prepara o trecho da rodada; se já havia um início sorteado, mantém o mesmo
 async function loadRound() {
-  ready = false;
-  $('play').textContent = 'CARREGANDO…'; $('play').disabled = true;
+  ready = false; loadFailed = false;
+  refreshPlay();
+  $('play').textContent = 'CARREGANDO…';
   try {
     const s = await prepare(cur, roundStart);
     s.owner = 'game';
     roundStart = s.start;
-    ready = true; loadFailed = false;
+    ready = true;
   } catch (e) {
     if (e.message === 'stale') return;
-    loadFailed = true;
-    $('gmsg').textContent = errMsg(e) + ' Clique em REVELAR RESPOSTAS para pular a rodada.';
+    return songFailed(e);
   }
   refreshPlay();
 }
+// A música não carregou (ou o YouTube se recusou a tocar): troca o PLAY pelo botão I AM ERROR!
+function songFailed(e) {
+  console.warn('Música não carregou:', cur.name, '-', errMsg(e));
+  ready = false; loadFailed = true;
+  refreshPlay();
+}
+// Pula a música com problema: sorteia outra no lugar, na mesma rodada e na vez do mesmo jogador
+$('ierror').onclick = () => { if (!loadFailed || locked) return; newSong(); loadRound(); };
 
 function play() {
   if (locked || !ready || plays >= 3 || playing) return;
@@ -1117,28 +1155,28 @@ function reveal() {
   $('result').hidden = false;
   r++;
   drawBoard();
-  $('start').textContent = r >= 6 ? 'VER PLACAR FINAL' : 'PRÓXIMA RODADA';
+  $('start').textContent = r >= turns() ? 'VER PLACAR FINAL' : 'PRÓXIMA RODADA';
   $('start').hidden = false; $('modePick').hidden = true; $('catPick').hidden = true;
   $('startWrap').hidden = false;
 }
 
-// Placar: uma tabela por player (PLAYER 1 = rodadas 1, 3, 5; PLAYER 2 = rodadas 2, 4, 6)
+// Placar: uma tabela por player
 function drawBoard() {
   $('board').hidden = false;
   const H = [['Rodada', '#'], ['Nome', 'Mús'], ['Jogo', 'Jogo'], ['Console', 'Cons'], ['Ano', 'Ano'], ['Compositor', 'Comp'], ['Total', 'Tot']]
     .filter((_, i) => i < 1 || i > 5 || catOn(i - 1));
   const head = '<tr>' + H.map(([l, s]) => `<th><span class="long">${l}</span><span class="short">${s}</span></th>`).join('') + '</tr>';
   const table = pl => {
-    const idx = scores.map((_, i) => i).filter(i => i % 2 === pl);
+    const idx = scores.map((_, i) => i).filter(i => playerOf(i) === pl);
     const sum = idx.reduce((t, i) => t + scores[i].total, 0);
     return `<div class="card board"><h2>PLAYER ${pl + 1}</h2>
       <table>${head}` +
       (idx.length
-        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td>${s.p.filter((_, k) => catOn(k)).map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
+        ? idx.map(i => { const s = scores[i]; return `<tr><td>${roundOf(i)}</td>${s.p.filter((_, k) => catOn(k)).map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
         : `<tr><td colspan="${H.length}" class="hint">Ainda não jogou.</td></tr>`) +
       `<tr class="sum"><td colspan="${H.length - 1}">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
   };
-  $('board').innerHTML = table(0) + table(1);
+  $('board').innerHTML = Array.from({length: nPlayers}, (_, i) => table(i)).join('');
 }
 
 function showFinal() {
@@ -1147,12 +1185,14 @@ function showFinal() {
   const col = (title, idx) => {
     const sum = idx.reduce((t, i) => t + scores[i].total, 0);
     return {sum, html: `<div class="card"><h2 style="margin-top:0">${title}</h2>` +
-      idx.map(i => `<p>Rodada ${i + 1}: <b>${scores[i].total}</b></p>`).join('') +
+      idx.map(i => `<p>Rodada ${roundOf(i)}: <b>${scores[i].total}</b></p>`).join('') +
       `<p>TOTAL: <b class="pts">${sum}</b></p></div>`};
   };
-  const c1 = col('PLAYER 1', [0, 2, 4]), c2 = col('PLAYER 2', [1, 3, 5]);
-  const w = c1.sum > c2.sum ? 'PLAYER 1 WINNER' : c2.sum > c1.sum ? 'PLAYER 2 WINNER' : 'EMPATE!';
-  $('final').innerHTML = `<div class="cols">${c1.html}${c2.html}</div><div class="win">${w}</div>
+  const c = Array.from({length: nPlayers}, (_, p) => col('PLAYER ' + (p + 1), scores.map((_, i) => i).filter(i => playerOf(i) === p)));
+  const best = Math.max(...c.map(x => x.sum)), top = c.map((x, p) => p + 1).filter(p => c[p - 1].sum === best);
+  const w = nPlayers === 1 ? `${best} DE ${scores.reduce((t, s) => t + s.max, 0)} PONTOS`
+    : top.length === 1 ? `PLAYER ${top[0]} WINNER` : 'EMPATE!' + (top.length < nPlayers ? `<br><small style="font-size:.5em">PLAYERS ${top.join(' E ').replace(/ E (?=.* E )/g, ', ')}</small>` : '');
+  $('final').innerHTML = `<div class="cols">${c.map(x => x.html).join('')}</div><div class="win">${w}</div>
     <button class="big" style="font-size:34px;padding:14px 40px" onclick="newGame()">JOGAR NOVAMENTE</button>`;
   $('final').hidden = false;
 }
@@ -1169,7 +1209,7 @@ $('goEasy').onclick = () => { mode = 'easy'; drawCats(); $('gmsg').textContent =
 $('catBack').onclick = () => { $('gmsg').textContent = ''; $('catPick').hidden = true; $('modePick').hidden = false; };
 $('catGo').onclick = beginRound;
 $('goHard').onclick = () => { mode = 'hard'; beginRound(); };
-$('start').onclick = () => (r >= 6 ? showFinal() : beginRound());
+$('start').onclick = () => (r >= turns() ? showFinal() : beginRound());
 $('play').onclick = play;
 $('reveal').onclick = reveal;
 

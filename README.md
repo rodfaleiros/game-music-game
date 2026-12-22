@@ -1,12 +1,13 @@
 # 🎮 GAME MUSIC GAME 🎮
 
-Jogo de adivinhação de músicas de videogame para 2 jogadores.
+Jogo de adivinhação de músicas de videogame para 1 a 4 jogadores.
 Ouça um trecho de 10 segundos (até 3 vezes) e responda: nome da música, jogo, console e ano de lançamento.
 
 **Jogar:** https://rodfaleiros.github.io/game-music-game/
 
 ## Como funciona
-- 6 rodadas, alternando PLAYER 1 e PLAYER 2. No começo, escolha o modo: **EASY** ou **HARD**.
+- No começo, escolha a quantidade de rodadas por jogador (1 a 9, padrão 3), a de jogadores (1 a 4, padrão 2) e o modo: **EASY** ou **HARD**.
+- Se a música não carregar, o botão **I AM ERROR!** troca por outra, na vez do mesmo jogador.
 - **HARD** (digitar): nome 10, jogo 7, console 3, ano 8, compositor 10 (máx. 38 por rodada).
   Erros de digitação, maiúsculas, acentos, numerais romanos e "&/and" são tolerados.
 - **EASY** (escolher nas listas, com autocompletar): console → jogo → música → ano → compositor.
