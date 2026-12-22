@@ -53,6 +53,9 @@ table.ans .tot td{border-bottom:0;font-weight:700;padding-top:14px}
 #aTitle{font-size:13px;line-height:1.5;margin-top:-4px}
 #aTitle a{color:#b9a8ff}
 input.auto{border-color:#f5c542;background:#2a2716}
+.bad{color:var(--bad)}
+label.bad::before{content:'⚠ '}
+label.bad input{border-color:var(--bad);background:#33191d}
 .autotxt{color:#f5c542}
 .warn{color:var(--bad)}
 [hidden]{display:none!important}
@@ -67,6 +70,16 @@ input.auto{border-color:#f5c542;background:#2a2716}
 button.easy{background:#2e9e5b}
 button.hard{background:#c0392b}
 .modehint{text-align:center;color:var(--mut);font-size:14px;margin-top:-8px}
+/* escolha das categorias (modo EASY) */
+.cats{display:grid;gap:10px;max-width:420px;margin:0 auto}
+.cats button{display:flex;align-items:center;gap:12px;font-size:28px;padding:10px 16px;text-align:left;background:var(--card);border:2px solid #3a3a55;color:var(--mut)}
+.cats button::before{content:'';flex:none;width:22px;height:22px;border-radius:5px;border:2px solid #6a6a8a;font:700 18px/22px system-ui,sans-serif;text-align:center}
+.cats button small{margin-left:auto;font-size:20px;opacity:.8;white-space:nowrap}
+/* título da coluna "até 5 / até 8": 78px = o dobro da distância do centro dos números até a borda */
+.catsHead{max-width:420px;margin:0 auto 6px}
+.catsHead span{display:block;width:78px;margin-left:auto;text-align:center;font:18px/1 'VT323',ui-monospace,monospace;color:var(--mut)}
+.cats button[aria-checked=true]{border-color:#2e9e5b;color:var(--tx)}
+.cats button[aria-checked=true]::before{content:'✓';background:#2e9e5b;border-color:#2e9e5b;color:#fff}
 /* lista de opções com autocompletar (modo EASY) */
 .combo{position:relative}
 .combo input{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
@@ -80,6 +93,9 @@ button.hard{background:#c0392b}
 .combo li.on b{color:#fff}
 td,th{overflow-wrap:anywhere}
 .short{display:none}
+.chk button{padding:2px 10px;font-size:18px;margin-top:6px}
+table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
+@media (min-width:601px){table.lst th,table.lst td[data-l=Console],table.lst td[data-l=Ano],table.lst td[data-l=Fonte]{white-space:nowrap}}
 /* celular: nada pode ficar mais largo que a tela */
 @media (max-width:600px){
   main{padding:8px 10px 50px}
@@ -132,11 +148,11 @@ td,th{overflow-wrap:anywhere}
       <label>5. Compositor<input id="fComp" autocomplete="off"></label>
     </div>
     <div class="card" id="fieldsEasy" hidden>
-      <label>1. Console<select id="eCons"></select></label>
-      <label>2. Jogo de origem<div class="combo"><input id="eGame" autocomplete="off" placeholder="escolha ou digite"></div></label>
-      <label>3. Nome da música<div class="combo"><input id="eName" autocomplete="off" placeholder="escolha ou digite"></div></label>
-      <label>4. Ano de lançamento<input id="eYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
-      <label>5. Compositor<div class="combo"><input id="eComp" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label><span class="num">1</span>. Console<select id="eCons"></select></label>
+      <label><span class="num">2</span>. Jogo de origem<div class="combo"><input id="eGame" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label><span class="num">3</span>. Nome da música<div class="combo"><input id="eName" autocomplete="off" placeholder="escolha ou digite"></div></label>
+      <label><span class="num">4</span>. Ano de lançamento<input id="eYear" type="number" inputmode="numeric" min="1950" max="2100"></label>
+      <label><span class="num">5</span>. Compositor<div class="combo"><input id="eComp" autocomplete="off" placeholder="escolha ou digite"></div></label>
     </div>
     <div class="row"><button id="reveal">REVELAR RESPOSTAS</button></div>
     <div class="card" id="result" hidden></div>
@@ -152,14 +168,28 @@ td,th{overflow-wrap:anywhere}
       <div class="card about">
         <p class="aboutTitle">GAME MUSIC GAME</p>
         <p>by Rodrigo Faleiros - <a href="https://instagram.com/rodfaleiros" target="_blank" rel="noopener">instagram.com/rodfaleiros</a></p>
-        <p><b>Versão atual: 1.1 - 20/12/2026</b></p>
+        <p><b>Versão atual: 1.2 - 21/12/2026</b></p>
         <p>Alterações:</p>
+        <ul>
+          <li>No modo EASY, agora dá para escolher quais categorias responder</li>
+          <li>No Admin, botão para refazer a busca do jogo depois de corrigir os nomes</li>
+          <li>No Admin, conferência dos dados em três bases, com aviso das discrepâncias</li>
+          <li>O ano de lançamento agora é sempre o dos EUA</li>
+        </ul>
+        <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
           <li>Adicionado o modo EASY</li>
           <li>Adicionado o campo COMPOSITOR</li>
           <li>Tela de bloqueio no Android não dedura mais a resposta</li>
         </ul>
       </div>
+    </div>
+    <div id="catPick" hidden>
+      <h2 style="text-align:center">O que vocês querem responder?</h2>
+      <div class="catsHead"><span>pontuação por rodada</span></div>
+      <div class="cats" id="cats"></div>
+      <p class="status" id="catInfo"></p>
+      <div class="row"><button id="catBack" class="sec">VOLTAR</button><button id="catGo" class="easy">JOGAR</button></div>
     </div>
     <button id="start" class="big" hidden>START</button>
   </div>
@@ -176,6 +206,8 @@ td,th{overflow-wrap:anywhere}
   <div class="card">
     <h2 id="formTitle" style="margin-top:0">Nova música</h2>
     <label>Link da música (YouTube ou arquivo de áudio direto .mp3/.ogg/.wav)<input id="aLink"></label>
+    <div class="row" style="justify-content:flex-start;margin:8px 0"><button id="aRescan" class="sec">🔄 REFAZER BUSCA</button></div>
+    <div class="hint" style="margin-bottom:10px">Veio errado? Corrija o nome da música e do jogo e clique em REFAZER BUSCA para completar console, ano e compositor.</div>
     <div class="hint" id="aTitle" hidden></div>
     <label>Nome da música<input id="aName"></label>
     <label>Nomes alternativos (opcional) — separe com <b>;</b>
@@ -188,13 +220,15 @@ td,th{overflow-wrap:anywhere}
     <label>Compositor(es) — separe com <b>;</b> (acertar qualquer um vale)
       <input id="aComp" placeholder="ex.: Koji Kondo; Kenta Nagata" autocomplete="off"></label>
     <label>Console<input id="aCons"></label>
-    <label>Ano de lançamento<input id="aYear" type="number" min="1950" max="2100"></label>
+    <label>Ano de lançamento (nos EUA; outra região só se não saiu lá)<input id="aYear" type="number" min="1950" max="2100"></label>
     <label>Início do trecho (opcional) — ex.: <b>1:30</b> ou <b>90</b>. Vazio = trecho aleatório a cada rodada
       <input id="aClip" placeholder="aleatório" autocomplete="off"></label>
     <div class="hint">Dica: um link do YouTube com tempo (ex.: <code>...&amp;t=95</code>) também define o início.</div>
     <div class="row"><button id="aTest" class="sec">▶ TESTAR LINK</button><button id="aSave">ADICIONAR</button><button id="aCancel" class="sec" hidden>CANCELAR EDIÇÃO</button></div>
     <div class="msg" id="amsg"></div>
   </div>
+  <div class="row"><button class="sec" id="checkAll">CONFERIR BANCO</button></div>
+  <p class="status" id="checkMsg">Compara as músicas com Wikidata, Wikipédia e Libretro e anota as discrepâncias na lista.</p>
   <div class="card tbl"><div id="list"></div></div>
   <div class="row">
     <button class="sec" id="exp">EXPORTAR musicas.json</button>
@@ -401,7 +435,7 @@ const JUNK_PART = /^(extended|hq|hd|high quality|remaster(ed)?|official( audio| 
 const CONSOLES = [
   ['NES', 1983, ['nes', 'famicom', 'fc'], ['nintendo entertainment system', 'family computer', 'famicom']],
   ['Famicom Disk System', 1986, ['fds'], ['famicom disk system']],
-  ['SNES', 1990, ['snes', 'sfc', 'super famicom', 'super nintendo'], ['super nintendo entertainment system', 'super famicom']],
+  ['SNES', 1990, ['snes', 'sfc', 'super famicom', 'super nintendo', 'super nes'], ['super nintendo entertainment system', 'super famicom']],
   ['N64', 1996, ['n64', 'nintendo 64'], ['nintendo 64']],
   ['GameCube', 2001, ['gc', 'gcn', 'gamecube'], ['nintendo gamecube', 'gamecube']],
   ['Wii', 2006, ['wii'], ['wii']],
@@ -428,7 +462,7 @@ const CONSOLES = [
   ['Xbox', 2001, ['xbox'], ['xbox']],
   ['Xbox 360', 2005, ['xbox 360', 'x360'], ['xbox 360']],
   ['Xbox One', 2013, ['xbox one', 'xb1'], ['xbox one']],
-  ['PC', 1981, ['pc', 'dos', 'ms-dos', 'windows'], ['microsoft windows', 'dos', 'ms-dos', 'personal computer']],
+  ['PC', 1981, ['pc', 'dos', 'ms-dos', 'windows'], ['microsoft windows', 'dos', 'ms-dos', 'personal computer', 'ibm pc', 'ibm personal computer']],
   ['Arcade', 1971, ['arcade'], ['arcade video game machine', 'arcade game', 'arcade system board']],
   ['PC Engine', 1987, ['pce', 'pc engine', 'turbografx', 'turbografx-16', 'tg16'], ['turbografx-16', 'pc engine']],
   ['Neo Geo', 1990, ['neo geo', 'neogeo', 'mvs', 'aes'], ['neo geo', 'neo geo aes', 'neo geo mvs']],
@@ -478,30 +512,193 @@ const songFromTitle = t => parseTitle(t).song;
 
 // Consulta o Wikidata (base de dados livre da Wikipédia, sem cadastro): nome oficial do jogo, console e ano.
 const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
-const wdGet = async q => { const r = await fetch(WD + q); if (!r.ok) throw new Error('wd'); return r.json(); };
+// 429 = muitas buscas seguidas: espera um pouco e tenta de novo
+const getJson = async url => {
+  for (let i = 0; ; i++) {
+    const r = await fetch(url);
+    if (r.ok) return r.json();
+    if (r.status !== 429 || i >= 3) throw new Error('http ' + r.status);
+    await new Promise(f => setTimeout(f, 6000));
+  }
+};
+const wdGet = q => getJson(WD + q);
 const wdLabel = e => e && e.labels && ((e.labels.en || e.labels.mul || Object.values(e.labels)[0] || {}).value);
-async function wdFindGame(name) {
+// Entre os resultados, só video games (Q7889) com console ou data, do mais provável ao menos: primeiro os que têm exatamente
+// o nome procurado (o mais antigo antes: original, não remake); depois, o de nome mais curto com todas as palavras.
+function wdPick(name, ents) {
+  const has = (e, p) => ((e.claims || {})[p] || []).length;
+  const c = ents.filter(e => e && has(e, 'P31') && e.claims.P31.some(x => x.mainsnak.datavalue && x.mainsnak.datavalue.value.id === 'Q7889') && (has(e, 'P400') || has(e, 'P577')));
+  const names = e => [wdLabel(e), ...Object.values(e.aliases || {}).flat().map(a => a.value)].filter(Boolean);
+  const words = s => norm(s).replace(/['’`´]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  const w = words(name);
+  const first = e => (e.claims.P577 || []).map(x => ((x.mainsnak.datavalue || {}).value || {}).time || '9').sort()[0] || '9';
+  const old = l => l.sort((a, b) => first(a).localeCompare(first(b)));
+  return [...new Set([
+    ...old(c.filter(e => same(wdLabel(e), name))), ...old(c.filter(e => names(e).some(n => same(n, name)))),
+    ...c.filter(e => { const l = words(wdLabel(e) || ''); return w.every(x => l.includes(x)); }).sort((a, b) => wdLabel(a).length - wdLabel(b).length), ...c
+  ])];
+}
+async function wdFindGames(name) {
+  const find = async ids => ids.length ? wdPick(name, await wdGet('action=wbgetentities&props=claims|labels|aliases|sitelinks&sitefilter=enwiki&languages=en|mul&ids=' + ids.join('|')).then(r => ids.map(i => r.entities[i]))) : [];
   const s = await wdGet('action=wbsearchentities&language=en&type=item&limit=10&search=' + encodeURIComponent(name));
-  const ids = (s.search || []).map(x => x.id);
-  if (!ids.length) return null;
-  const ents = (await wdGet('action=wbgetentities&props=claims|labels|aliases&languages=en|mul&ids=' + ids.join('|'))).entities;
-  // primeiro resultado que é um video game (Q7889)
-  return ids.map(i => ents[i]).find(e => e && (e.claims.P31 || []).some(c => c.mainsnak.datavalue && c.mainsnak.datavalue.value.id === 'Q7889')) || null;
+  const g = await find((s.search || []).map(x => x.id));
+  if (g.length) return g;
+  // a busca acima só acha nomes que começam igual; esta procura as palavras em qualquer ordem, só entre video games
+  const q = await wdGet('action=query&list=search&srlimit=10&srsearch=' + encodeURIComponent(name + ' haswbstatement:P31=Q7889'));
+  return find(((q.query || {}).search || []).map(x => x.title));
+}
+
+// Segunda fonte: a ficha do jogo na Wikipédia em inglês (compositor, consoles e datas por console e região)
+async function wikiInfo(page) {
+  const j = await getJson('https://en.wikipedia.org/w/api.php?format=json&origin=*&action=parse&prop=text&section=0&redirects=1&page=' + encodeURIComponent(page));
+  return parseInfobox(((j.parse || {}).text || {})['*'] || '');
+}
+const consOf = text => [...new Set(String(text).split('/').map(x => (consoleByWd(x.trim()) || [consoleByTag(x)])[0]).filter(Boolean))];
+function parseInfobox(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  // linhas de texto de um campo; os títulos em negrito ("NES", "Arcade") viram "#NES"
+  const lines = re => {
+    const th = [...doc.querySelectorAll('.infobox th')].find(x => re.test(x.textContent.trim()));
+    const td = th && th.parentNode.querySelector('td');
+    if (!td) return [];
+    td.querySelectorAll('sup,style,small').forEach(x => x.remove());
+    td.querySelectorAll('b').forEach(x => x.replaceWith('\n#' + x.textContent + '\n'));
+    td.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
+    td.querySelectorAll('li,div,p,ul').forEach(x => { x.prepend('\n'); x.append('\n'); });
+    return td.textContent.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  };
+  const composers = [], rel = [], consoles = [];
+  let cons = null;
+  lines(/^composer(s|\(s\))?$/i).forEach(l => {
+    if (l[0] === '#') { cons = consOf(l.slice(1)); return; }
+    l.replace(/\([^)]*\)|\[[^\]]*\]/g, '').split(/[,;]/).map(x => x.trim()).filter(x => x && !/:$/.test(x)).forEach(name => composers.push({cons, name}));
+  });
+  cons = null;
+  lines(/^release/i).forEach(l => {
+    if (l[0] === '#') { cons = consOf(l.slice(1)); return; }
+    const reg = (l.match(/^([A-Z]{2,4}(?:\/[A-Z]{2,4})*):/) || [])[1] || '';
+    (l.match(/\b(19[5-9]\d|20\d\d)\b/g) || []).forEach(y => rel.push({cons, region: reg, year: +y}));
+  });
+  lines(/^platform/i).forEach(l => l.split(',').forEach(x => consoles.push(...consOf(x.replace(/^#/, '').replace(/\([^)]*\)/g, '').trim()))));
+  return {composers, rel, consoles: [...new Set(consoles)]};
+}
+
+// Terceira fonte: banco aberto do Libretro/RetroArch no GitHub (ano por console e região; não tem compositor)
+const LIBRETRO = {
+  'NES': 'Nintendo - Nintendo Entertainment System', 'SNES': 'Nintendo - Super Nintendo Entertainment System', 'N64': 'Nintendo - Nintendo 64',
+  'Game Boy': 'Nintendo - Game Boy', 'Game Boy Color': 'Nintendo - Game Boy Color', 'Game Boy Advance': 'Nintendo - Game Boy Advance', 'Nintendo DS': 'Nintendo - Nintendo DS',
+  'Mega Drive': 'Sega - Mega Drive - Genesis', 'Master System': 'Sega - Master System - Mark III', 'Game Gear': 'Sega - Game Gear',
+  'PSP': 'Sony - PlayStation Portable', 'PC Engine': 'NEC - PC Engine - TurboGrafx 16', 'Atari 2600': 'Atari - 2600', 'MSX': 'Microsoft - MSX'
+};
+const libFiles = {};
+function libFile(cons) {
+  const f = LIBRETRO[cons];
+  if (!f) return Promise.resolve(null);
+  return libFiles[cons] || (libFiles[cons] = fetch('https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/releaseyear/' + encodeURIComponent(f) + '.dat')
+    .then(r => r.ok ? r.text() : Promise.reject(new Error('libretro')))
+    .then(parseLibretro).catch(e => { delete libFiles[cons]; throw e; }));
+}
+// comment "Legend of Zelda, The (USA) (Rev 1)" / releaseyear "1987" → Map nome → [{region, year}]
+const libKey = n => canon(n).replace(/^the /, '');
+function parseLibretro(text) {
+  const m = new Map();
+  for (const [, c, y] of text.matchAll(/comment "([^"]*)"\s+releaseyear "?(\d{4})/g)) {
+    if (/\((aftermarket|unl|virtual console|beta|proto|sample|demo|pirate)|edition\)/i.test(c)) continue;
+    const name = c.split(' (')[0].replace(/^(.*?), (The|An|A)\b/, '$2 $1'), region = (c.match(/\(([^)]*)\)/) || [])[1] || '', k = libKey(name);
+    const l = m.get(k) || m.set(k, []).get(k);
+    if (!l.some(x => x.year === +y && x.region === region)) l.push({region, year: +y});
+  }
+  return m;
+}
+async function libInfo(names, cons) {
+  const m = await libFile(cons);
+  for (const n of m ? names : []) { const l = m.get(libKey(n)); if (l) return l.map(x => ({...x, cons: [cons]})); }
+  return [];
+}
+
+// ---- Comparação das fontes ----
+// lançamentos de uma fonte no console; se ela não separa por console, os gerais
+const relFor = (rel, cons) => { const a = rel.filter(x => x.cons && x.cons.some(c => norm(c) === norm(cons))); return a.length ? a : rel.filter(x => !x.cons); };
+const compsFor = (list, cons) => { const a = relFor(list, cons); return [...new Set((a.length ? a : list).map(x => x.name))]; };
+const SOURCES = [['wd', 'Wikidata'], ['wiki', 'Wikipédia'], ['lib', 'Libretro']];
+// Vale sempre o ano de lançamento nos EUA (América do Norte ou mundial). As outras regiões só entram
+// quando nenhuma fonte tem data dos EUA para o console. → {us, lists: [[fonte, lançamentos], …]}
+const isUS = x => /\b(NA|US|USA|WW|World|North America)\b/.test(x.region);
+function yearLists(f, cons) {
+  const all = SOURCES.map(([k, n]) => [n, relFor(f[k].rel, cons)]).filter(([, l]) => l.length);
+  const us = all.map(([n, l]) => [n, l.filter(isUS)]).filter(([, l]) => l.length);
+  return us.length ? {us: true, lists: us} : {us: false, lists: all};
+}
+// ano em que mais fontes concordam (empate: a ordem das fontes); em cada fonte vale o primeiro lançamento
+function pickYear(f, cons, fallback) {
+  const firsts = yearLists(f, cons).lists.map(([, l]) => Math.min(...l.map(x => x.year)));
+  const votes = y => firsts.filter(x => x === y).length;
+  return firsts.length ? firsts.reduce((a, b) => votes(b) > votes(a) ? b : a) : fallback;
+}
+// Confere {console, year, composer} com as fontes: {ok: ["Ano: Wikidata, …"], bad: ["Ano 1988: Libretro diz 1989 (USA)"]}
+function checkFacts(v, f) {
+  const ok = [], bad = [], cons = v.console;
+  const put = (label, val, res) => {                       // res = [[fonte, confere?, o que ela diz]]
+    const good = res.filter(x => x[1]).map(x => x[0]), no = label.startsWith('Ano') && good.length > 1 ? [] : res.filter(x => !x[1]);   // ano confirmado por duas bases basta
+    if (good.length) ok.push(`${label}: ${good.join(', ')}`);
+    if (no.length) bad.push(`${label} ${val}: ` + no.map(x => `${x[0]} diz ${x[2]}`).join('; '));
+  };
+  const src = SOURCES.map(([k, n]) => [f[k], n]);
+  if (cons) put('Console', cons, src.filter(([s]) => s.consoles && s.consoles.length).map(([s, n]) => [n, s.consoles.some(c => norm(c) === norm(cons)), s.consoles.slice(0, 6).join(', ')]));
+  const yl = yearLists(f, cons);
+  if (v.year) put(yl.us ? 'Ano (EUA)' : 'Ano', v.year, yl.lists.map(([n, l]) =>
+    [n, Math.min(...l.map(x => x.year)) === +v.year, [...new Map(l.map(x => [x.year, x.year + (x.region ? ` (${x.region})` : '')])).values()].slice(0, 4).join(', ')]));
+  const mine = splitAlt(v.composer), eq = (a, b) => {
+    if (sortWords(a) === sortWords(b)) return true;
+    const x = canon(a).split(' '), y = canon(b).split(' ');           // "Jeff Briggs" = "Jeffery L. Briggs"
+    return x.length > 1 && y.length > 1 && x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0];
+  };
+  const lists = src.map(([s, n]) => [n, compsFor(s.composers || [], cons)]).filter(([, l]) => l.length);
+  if (mine.length) {
+    put('Compositor', mine.join('; '), lists.map(([n, l]) => [n, l.every(x => mine.some(y => eq(x, y))), l.join('; ')]));
+    const alone = mine.filter(x => lists.length && !lists.some(([, l]) => l.some(y => eq(x, y))));
+    if (alone.length) bad.push(`Compositor sem confirmação em nenhuma base: ${alone.join('; ')}`);
+  }
+  return {ok, bad};
 }
 async function wdGameInfo(name, titleConsole) {
-  const g = await wdFindGame(name);
-  if (!g) return null;
+  // nomes repetidos (GoldenEye 007 do N64 e do Wii): fica o primeiro que saiu no console pedido
+  const list = (await wdFindGames(name)).slice(0, titleConsole ? 4 : 1);
+  let best = null;
+  for (const g of list) {
+    const x = await wdDetails(g);
+    if (!best) best = x;
+    if (!titleConsole || x.plats.some(id => norm(x.nameOf(id)) === norm(titleConsole))) { best = x; break; }
+  }
+  return best && wdSummary(name, titleConsole, best);
+}
+const WD_PLACE = {Q30: 'US', Q49: 'NA', Q13780930: 'WW', Q17: 'JP', Q46: 'EU'};   // onde saiu: EUA, América do Norte, mundo, Japão, Europa
+async function wdDetails(g) {
   const val = c => c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value;
   const plats = (g.claims.P400 || []).map(c => val(c) && val(c).id).filter(Boolean);
   const dates = (g.claims.P577 || []).map(c => ({
     year: parseInt(((val(c) || {}).time || '').slice(1, 5), 10),
     t: ((val(c) || {}).time || ''),
+    region: ((c.qualifiers && c.qualifiers.P291) || []).map(q => WD_PLACE[q.datavalue && q.datavalue.value.id]).filter(Boolean).join('/'),
     pl: ((c.qualifiers && c.qualifiers.P400) || []).map(q => q.datavalue && q.datavalue.value.id).filter(Boolean)
   })).filter(d => d.year > 1950).sort((a, b) => a.t.localeCompare(b.t));
-  const ids = [...new Set([...plats, ...dates.flatMap(d => d.pl)])].slice(0, 50);
+  const compIds = (g.claims.P86 || []).map(c => val(c) && val(c).id).filter(Boolean).slice(0, 10);
+  const ids = [...new Set([...compIds, ...plats, ...dates.flatMap(d => d.pl)])].slice(0, 50);
   const labels = ids.length ? (await wdGet('action=wbgetentities&props=labels&languages=en|mul&ids=' + ids.join('|'))).entities : {};
   const cOf = id => consoleByWd(wdLabel(labels[id]) || '');             // [nome curto, ano do console, …] ou null
   const nameOf = id => (cOf(id) || [wdLabel(labels[id]) || ''])[0];
+  return {g, plats, dates, compIds, labels, cOf, nameOf};
+}
+async function wdSummary(name, titleConsole, {g, plats, dates, compIds, labels, cOf, nameOf}) {
+  // o que cada fonte diz (as que falharem ficam vazias)
+  const page = ((g.sitelinks || {}).enwiki || {}).title;
+  const facts = {
+    wd: {consoles: [...new Set(plats.map(nameOf).filter(Boolean))], composers: compIds.map(id => ({cons: null, name: wdLabel(labels[id])})).filter(x => x.name),
+      rel: dates.map(d => ({cons: d.pl.length ? d.pl.map(nameOf) : null, region: d.region, year: d.year}))},
+    wiki: {consoles: [], composers: [], rel: []}, lib: {rel: []}
+  };
+  let failed = [];
+  if (page) { try { facts.wiki = await wikiInfo(page); } catch (e) { failed.push('Wikipédia'); } }
   let cons = null, year = null;
   if (titleConsole) {                                                    // o vídeo diz o console: ano do lançamento nele
     cons = titleConsole;
@@ -510,7 +707,11 @@ async function wdGameInfo(name, titleConsole) {
   } else if (dates.length) {
     year = dates[0].year;                                                // primeiro lançamento
     const firstPl = dates.find(d => d.pl.length);
-    if (firstPl && firstPl.year === year) cons = nameOf(firstPl.pl[0]);
+    if (firstPl && firstPl.year === year) cons = nameOf(firstPl.pl.find(cOf) || firstPl.pl[0]);
+  }
+  if (!cons) {                                                           // a Wikipédia costuma dizer o console de cada data
+    const first = facts.wiki.rel.filter(x => x.cons && x.cons.length).sort((a, b) => a.year - b.year)[0];
+    if (first && (!year || first.year <= year)) cons = first.cons[0];
   }
   if (!cons && plats.length) {
     // O Wikidata não disse em qual console saiu primeiro. Palpite:
@@ -525,7 +726,11 @@ async function wdGameInfo(name, titleConsole) {
     else cons = cons2.length ? cons2[0][0] : known.length ? known[0][0] : nameOf(plats[0]);
   }
   const aliases = [...((g.aliases || {}).en || []), ...((g.aliases || {}).mul || [])].map(a => a.value).slice(0, 8);
-  return {game: wdLabel(g), id: g.id, console: cons, year, aliases};
+  if (cons) { try { facts.lib.rel = await libInfo([name, wdLabel(g), ...aliases], cons); } catch (e) { failed.push('Libretro'); } }
+  year = pickYear(facts, cons, year);
+  const wc = compsFor(facts.wiki.composers, cons);
+  const composers = wc.length ? wc : compsFor(facts.wd.composers, cons);
+  return {game: wdLabel(g), id: g.id, console: cons, year, aliases, composers, facts, failed, page};
 }
 
 function loadYT() {
@@ -703,6 +908,33 @@ const MODE = {
   hard: {max: 38, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['fName', 'fGame', 'fCons', 'fYear', 'fComp']},
   easy: {max: 28, cols: ['Nome', 'Jogo', 'Console', 'Ano', 'Compositor'], fields: ['eCons', 'eGame', 'eName', 'eYear', 'eComp']}
 };
+// Categorias do EASY, na ordem da tela. k = posição nos pontos [nome, jogo, console, ano, compositor].
+// on = escolhida para a partida; a escolha continua marcada ao jogar de novo.
+const EASY_CATS = [
+  {field: 'eCons', label: 'Console', k: 2, max: EASY_PTS, on: true},
+  {field: 'eGame', label: 'Nome do jogo', k: 1, max: EASY_PTS, on: true},
+  {field: 'eName', label: 'Nome da música', k: 0, max: EASY_PTS, on: true},
+  {field: 'eYear', label: 'Ano', k: 3, max: 8, on: true},
+  {field: 'eComp', label: 'Compositor', k: 4, max: EASY_PTS, on: true}
+];
+// o HARD sempre joga com tudo
+const catOn = k => mode === 'hard' || EASY_CATS.some(c => c.k === k && c.on);
+const roundMax = () => mode === 'hard' ? MODE.hard.max : EASY_CATS.reduce((t, c) => t + (c.on ? c.max : 0), 0);
+function drawCats() {
+  [...$('cats').children].forEach((b, i) => b.setAttribute('aria-checked', EASY_CATS[i].on));
+  const any = EASY_CATS.some(c => c.on);
+  $('catGo').disabled = !any;
+  $('catInfo').textContent = any ? `Cada rodada vale até ${roundMax()} pontos` : 'Escolha pelo menos uma categoria';
+}
+// mostra só os campos escolhidos, numerados de 1 em diante
+function showEasyFields() {
+  let n = 0;
+  EASY_CATS.forEach(c => {
+    const lab = $(c.field).closest('label');
+    lab.hidden = !c.on;
+    if (c.on) lab.querySelector('.num').textContent = ++n;
+  });
+}
 
 const uniq = list => { const m = new Map(); list.forEach(x => { const k = norm(x); if (k && !m.has(k)) m.set(k, String(x).trim()); }); return [...m.values()].sort((a, b) => a.localeCompare(b)); };
 function consoles() { return uniq(db.map(s => s.console)); }
@@ -812,6 +1044,7 @@ async function beginRound() {
   [...MODE.hard.fields, ...MODE.easy.fields].forEach(i => $(i).value = '');
   fillConsoles();
   $('fieldsHard').hidden = mode !== 'hard'; $('fieldsEasy').hidden = mode !== 'easy';
+  if (mode === 'easy') showEasyFields();
   setFields(false);
   $('result').hidden = true;
   $('round').hidden = false; $('startWrap').hidden = true;
@@ -864,11 +1097,11 @@ function reveal() {
     rows = [['Nome', a.name, cur.name, 10, 0], ['Jogo', a.game, cur.game, 7, 1], ['Console', a.cons, cur.console, 3, 2],
             ['Ano', a.year, cur.year, 8, 3], ['Compositor', a.comp, comps, 10, 4]];
   }
-  const total = p.reduce((x, y) => x + y, 0), max = MODE[mode].max;
+  const total = p.reduce((x, y) => x + y, 0), max = roundMax();
   scores.push({p, total, max, name: cur.name});
   $('result').innerHTML = `<h2 style="margin-top:0">Respostas</h2>
     <table class="ans"><tr><th></th><th>Sua resposta</th><th>Resposta correta</th><th>Pontos</th></tr>` +
-    rows.map(([lbl, mine, ok, mx, k], i) => `<tr><td class="lbl">${i + 1}. ${lbl}</td>
+    rows.filter(row => catOn(row[4])).map(([lbl, mine, ok, mx, k], i) => `<tr><td class="lbl">${i + 1}. ${lbl}</td>
       <td class="mine">${String(mine).trim() ? esc(mine) : '<span class="hint">—</span>'}</td><td class="ok"><b>${esc(ok || '—')}</b></td>
       <td class="${p[k] === mx ? 'full' : p[k] ? 'part' : 'zero'}">+${p[k]}</td></tr>`).join('') +
     `<tr class="tot"><td colspan="3">Total da rodada</td><td class="pts">${total} / ${max}</td></tr></table>`;
@@ -876,14 +1109,15 @@ function reveal() {
   r++;
   drawBoard();
   $('start').textContent = r >= 6 ? 'VER PLACAR FINAL' : 'PRÓXIMA RODADA';
-  $('start').hidden = false; $('modePick').hidden = true;
+  $('start').hidden = false; $('modePick').hidden = true; $('catPick').hidden = true;
   $('startWrap').hidden = false;
 }
 
 // Placar: uma tabela por player (PLAYER 1 = rodadas 1, 3, 5; PLAYER 2 = rodadas 2, 4, 6)
 function drawBoard() {
   $('board').hidden = false;
-  const H = [['Rodada', '#'], ['Nome', 'Mús'], ['Jogo', 'Jogo'], ['Console', 'Cons'], ['Ano', 'Ano'], ['Compositor', 'Comp'], ['Total', 'Tot']];
+  const H = [['Rodada', '#'], ['Nome', 'Mús'], ['Jogo', 'Jogo'], ['Console', 'Cons'], ['Ano', 'Ano'], ['Compositor', 'Comp'], ['Total', 'Tot']]
+    .filter((_, i) => i < 1 || i > 5 || catOn(i - 1));
   const head = '<tr>' + H.map(([l, s]) => `<th><span class="long">${l}</span><span class="short">${s}</span></th>`).join('') + '</tr>';
   const table = pl => {
     const idx = scores.map((_, i) => i).filter(i => i % 2 === pl);
@@ -891,9 +1125,9 @@ function drawBoard() {
     return `<div class="card board"><h2>PLAYER ${pl + 1}</h2>
       <table>${head}` +
       (idx.length
-        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td>${s.p.map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
-        : `<tr><td colspan="7" class="hint">Ainda não jogou.</td></tr>`) +
-      `<tr class="sum"><td colspan="6">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
+        ? idx.map(i => { const s = scores[i]; return `<tr><td>${i + 1}</td>${s.p.filter((_, k) => catOn(k)).map(x => `<td>${x}</td>`).join('')}<td class="pts">${s.total}</td></tr>`; }).join('')
+        : `<tr><td colspan="${H.length}" class="hint">Ainda não jogou.</td></tr>`) +
+      `<tr class="sum"><td colspan="${H.length - 1}">TOTAL</td><td class="pts">${sum}</td></tr></table></div>`;
   };
   $('board').innerHTML = table(0) + table(1);
 }
@@ -916,11 +1150,15 @@ function showFinal() {
 function newGame() {
   r = 0; scores = []; used = []; cur = null;
   $('final').hidden = true; $('board').hidden = true; $('round').hidden = true;
-  $('start').hidden = true; $('modePick').hidden = false;
+  $('start').hidden = true; $('catPick').hidden = true; $('modePick').hidden = false;
   $('startWrap').hidden = false; $('status').textContent = '';
 }
 
-$('goEasy').onclick = () => { mode = 'easy'; beginRound(); };
+$('cats').innerHTML = EASY_CATS.map(c => `<button type="button" role="checkbox">${c.label}<small>até ${c.max}</small></button>`).join('');
+[...$('cats').children].forEach((b, i) => b.onclick = () => { EASY_CATS[i].on = !EASY_CATS[i].on; drawCats(); });
+$('goEasy').onclick = () => { mode = 'easy'; drawCats(); $('gmsg').textContent = ''; $('modePick').hidden = true; $('catPick').hidden = false; };
+$('catBack').onclick = () => { $('gmsg').textContent = ''; $('catPick').hidden = true; $('modePick').hidden = false; };
+$('catGo').onclick = beginRound;
 $('goHard').onclick = () => { mode = 'hard'; beginRound(); };
 $('start').onclick = () => (r >= 6 ? showFinal() : beginRound());
 $('play').onclick = play;
@@ -931,17 +1169,19 @@ let editId = null;
 function drawList() {
   $('list').innerHTML = db.length
     ? `<table class="lst"><tr><th>Nome</th><th>Jogo</th><th>Compositor</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
-      db.map(s => { const k = srcKind(s.link), al = altList(s); return `<tr><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
-      <td data-l="Compositor">${compList(s).length ? esc(compList(s).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console">${esc(s.console)}</td><td data-l="Ano">${esc(s.year)}</td>
+      db.map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr${s.check ? ' class="hasChk"' : ''}><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
+      <td data-l="Compositor"${bad('Compositor')}>${w('Compositor')}${compList(s).length ? esc(compList(s).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console"${bad('Console')}>${w('Console')}${esc(s.console)}</td><td data-l="Ano"${bad('Ano')}>${w('Ano')}${esc(s.year)}</td>
       <td data-l="Fonte">${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
       <td style="white-space:nowrap"><button class="sec" style="padding:6px 10px" onclick="editSong('${s.id}')">Editar</button>
-      <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>`; }).join('') + `</table>`
+      <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>` +
+      (s.check ? `<tr class="chk"><td colspan="7" class="warn">⚠ Verificar:${s.check.map(x => `<br>• ${esc(x)}`).join('')}<br><button class="sec" onclick="checkDone('${s.id}')">JÁ VERIFIQUEI</button></td></tr>` : ''); }).join('') + `</table>`
     : '<p class="status">Nenhuma música cadastrada ainda.</p>';
 }
 // Ao colar um link do YouTube: lê o título do vídeo (nome da música, jogo, às vezes o console)
 // e completa jogo, console e ano pelo Wikidata. Campos preenchidos assim ficam em amarelo até você mexer.
-let auto = {}, titleFor = null, titleTimer = null;
-const AUTO_FIELDS = ['aName', 'aGame', 'aAltGame', 'aCons', 'aYear'];
+let formCheck = null;   // discrepâncias da última busca feita no formulário (null = não houve busca)
+let auto = {}, titleFor = null, titleTimer = null, titleConsole = null, scan = 0;   // scan: número da busca atual (as anteriores são ignoradas)
+const AUTO_FIELDS = ['aName', 'aGame', 'aAltGame', 'aComp', 'aCons', 'aYear'];
 // preenche um campo só se estiver vazio ou ainda com o valor automático (nunca apaga o que você digitou)
 function autoFill(id, v) {
   if (v == null || v === '') return;
@@ -949,7 +1189,15 @@ function autoFill(id, v) {
   if (cur && cur !== auto[id]) return;
   el.value = v; auto[id] = String(v); el.classList.add('auto');
 }
-function resetAuto() { auto = {}; AUTO_FIELDS.forEach(i => $(i).classList.remove('auto')); }
+// campos com discrepância entre as bases ficam vermelhos e com ⚠ (cada aviso começa com o nome do campo)
+const CHECK_FIELDS = [['aCons', 'Console'], ['aYear', 'Ano'], ['aComp', 'Compositor']];
+const isBad = (list, label) => (list || []).some(x => x.startsWith(label));
+function markBad(list) { CHECK_FIELDS.forEach(([i, l]) => $(i).closest('label').classList.toggle('bad', isBad(list, l))); }
+// mexeu num campo vermelho = já decidiu o valor certo: tira o aviso dele
+CHECK_FIELDS.forEach(([i, l]) => $(i).addEventListener('input', () => {
+  if (formCheck && isBad(formCheck, l)) { formCheck = formCheck.filter(x => !x.startsWith(l)); markBad(formCheck); }
+}));
+function resetAuto() { auto = {}; formCheck = null; markBad([]); AUTO_FIELDS.forEach(i => $(i).classList.remove('auto')); }
 AUTO_FIELDS.forEach(i => $(i).addEventListener('input', () => $(i).classList.remove('auto')));
 function titleHint(title, extra) {
   $('aTitle').innerHTML = 'Título do vídeo: <b>' + esc(title) + '</b>' + (extra ? '<br>' + extra : '');
@@ -957,37 +1205,78 @@ function titleHint(title, extra) {
 }
 async function applyTitle(title) {
   if (!title) return;
-  const id = titleFor;
   const t = parseTitle(title);
+  titleConsole = t.console;
   autoFill('aName', t.song);
   autoFill('aGame', t.game);
   if (t.console) autoFill('aCons', dbConsole(t.console));
-  if (!t.game) { titleHint(title, 'Não achei o nome do jogo no título: preencha jogo, console e ano.'); return; }
-  titleHint(title, 'Buscando jogo, console e ano no Wikidata…');
-  let info = null;
-  try {
-    // tenta o jogo como saiu do título; se não achar, cada pedaço do título
-    const tries = [t.game, ...title.split(TITLE_SEP).filter((_, i) => i % 2 === 0).map(cleanPart)]
-      .filter((x, i, a) => x && x !== t.song && a.indexOf(x) === i);
-    for (const q of tries) { info = await wdGameInfo(q, t.console); if (info || titleFor !== id) break; }
-  } catch (e) { info = null; }
-  if (titleFor !== id) return;            // o link mudou no meio da busca
-  if (!info) { titleHint(title, '<span class="warn">Não encontrei o jogo no Wikidata: confira jogo, console e ano.</span>'); return; }
-  autoFill('aGame', info.game);
-  // nomes alternativos: apelidos do Wikidata + o nome do jogo como veio no título do vídeo
-  const gk = canon(info.game), seen = new Set([gk]);
-  const alts = [t.game, ...info.aliases].filter(x => { const k = x && canon(x); if (!k || seen.has(k)) return false; seen.add(k); return true; });
-  autoFill('aAltGame', alts.join('; '));
-  autoFill('aCons', dbConsole(info.console));
-  autoFill('aYear', info.year);
-  titleHint(title, `<span class="autotxt">Campos em amarelo preenchidos automaticamente — confira antes de adicionar.</span>
-    Fonte: <a href="https://www.wikidata.org/wiki/${info.id}" target="_blank" rel="noopener">${esc(info.game)} no Wikidata</a>`);
+  if (!t.game) { ++scan; titleHint(title, 'Não achei o nome do jogo no título: preencha o jogo e clique em REFAZER BUSCA.'); return; }
+  // tenta o jogo como saiu do título; se não achar, cada pedaço do título
+  const tries = [t.game, ...title.split(TITLE_SEP).filter((_, i) => i % 2 === 0).map(cleanPart)]
+    .filter((x, i, a) => x && x !== t.song && a.indexOf(x) === i);
+  await fillGameInfo(tries, t.console, msg => titleHint(title, msg));
 }
+// Busca o jogo (primeiro nome da lista que existir) e completa nome oficial, nomes alternativos, console, ano e compositor.
+// Se o jogo já está no banco, vale o que está cadastrado nele.
+async function fillGameInfo(tries, cons, hint) {
+  const my = ++scan;
+  hint('Buscando console, ano e compositor…');
+  let info = null, failed = false;
+  try {
+    for (const q of tries) { info = await wdGameInfo(q, cons); if (info || scan !== my) break; }
+  } catch (e) { failed = true; }
+  if (scan !== my) return;                // começou outra busca (ou o formulário mudou) no meio desta
+  const names = info ? [...tries.slice(0, 1), info.game] : tries.slice(0, 1);
+  const known = db.find(s => s.id !== editId && names.some(n => same(n, s.game) || altGameList(s).some(a => same(n, a))));
+  // sobras automáticas de uma busca anterior (de outro jogo) não podem ficar
+  if (info || known || !failed) ['aAltGame', 'aComp', 'aCons', 'aYear'].forEach(i => { if ($(i).value && $(i).value === auto[i]) { $(i).value = ''; $(i).classList.remove('auto'); } });
+  if (!info && !known) {
+    hint(`<span class="warn">${failed ? 'Não consegui buscar agora (sem conexão com o Wikidata?). Tente REFAZER BUSCA daqui a pouco.'
+      : 'Não encontrei o jogo no Wikidata: confira o nome do jogo e clique em REFAZER BUSCA, ou preencha à mão.'}</span>`);
+    return;
+  }
+  const game = known ? known.game : info.game;
+  autoFill('aGame', game);
+  // nomes alternativos: apelidos do Wikidata + o nome do jogo como veio no título do vídeo
+  const seen = new Set([canon($('aGame').value)]);
+  const alts = [...(known ? altGameList(known) : []), tries[0], ...(info ? [info.game, ...info.aliases] : [])]
+    .filter(x => { const k = x && canon(x); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  autoFill('aAltGame', alts.join('; '));
+  const useKnown = known && (!cons || norm(cons) === norm(known.console));   // mesmo jogo em outro console: ano pode ser outro
+  autoFill('aCons', useKnown ? known.console : dbConsole(cons || info && info.console || ''));
+  autoFill('aYear', useKnown ? known.year : info && info.year);
+  autoFill('aComp', known && known.composer ? compList(known).join('; ') : info ? info.composers.join('; ') : '');
+  const chk = info ? checkFacts({console: $('aCons').value.trim(), year: $('aYear').value, composer: $('aComp').value}, info.facts) : null;
+  formCheck = chk ? chk.bad : null;
+  markBad(formCheck);
+  const missing = [['aCons', 'console'], ['aYear', 'ano'], ['aComp', 'compositor']].filter(([i]) => !$(i).value.trim()).map(x => x[1]);
+  hint(`<span class="autotxt">Campos em amarelo preenchidos automaticamente — confira antes de adicionar.</span>` +
+    (missing.length ? `<br><span class="warn">Não encontrei: ${missing.join(', ')}. Preencha à mão.</span>` : '') +
+    (known ? `<br>Este jogo já está no banco: usei os dados cadastrados nele.` : '') +
+    (chk && chk.bad.length ? `<br><span class="warn">⚠ As bases discordam:</span>` + chk.bad.map(x => `<br>• ${esc(x)}`).join('') : '') +
+    (chk && chk.ok.length ? `<br>✓ Conferido — ${esc(chk.ok.join(' · '))}` : '') +
+    (info && info.failed.length ? `<br><span class="warn">Sem resposta agora: ${info.failed.join(', ')}.</span>` : '') +
+    (info ? `<br>Fontes: <a href="https://www.wikidata.org/wiki/${info.id}" target="_blank" rel="noopener">${esc(info.game)} no Wikidata</a>` +
+      (info.page ? ` · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(info.page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikipédia</a>` : '') : '') +
+    ` · <a href="https://vgmdb.net/search?q=${encodeURIComponent(game)}" target="_blank" rel="noopener">procurar no VGMdb</a>`);
+}
+// REFAZER BUSCA: usa o nome do jogo que está no formulário (já corrigido), sem mexer no que foi digitado à mão
+$('aRescan').onclick = async () => {
+  const game = $('aGame').value.trim(), song = $('aName').value.trim();
+  const hint = msg => { $('aTitle').innerHTML = `Busca por: <b>${esc(song ? song + ' — ' + game : game)}</b><br>${msg}`; $('aTitle').hidden = false; };
+  if (!game) { $('aTitle').innerHTML = '<span class="warn">Preencha o jogo de origem antes de refazer a busca.</span>'; $('aTitle').hidden = false; return; }
+  clearTimeout(titleTimer);
+  // console digitado à mão (ou escrito no título do vídeo): busca o ano do lançamento nele
+  const c = $('aCons').value.trim(), typed = c && c !== auto.aCons ? c : null;
+  $('aRescan').disabled = true;
+  try { await fillGameInfo([game], typed ? consoleByTag(typed) || typed : titleConsole, hint); }
+  finally { $('aRescan').disabled = false; }
+};
 function fetchTitle() {
   const id = ytId($('aLink').value);
-  if (!id) { titleFor = null; $('aTitle').hidden = true; return; }
+  if (!id) { titleFor = null; titleConsole = null; ++scan; $('aTitle').hidden = true; return; }
   if (id === titleFor) return;
-  titleFor = id;
+  titleFor = id; titleConsole = null; ++scan;
   $('aTitle').textContent = 'Buscando título do vídeo…'; $('aTitle').hidden = false;
   fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
     .then(r => r.ok ? r.json() : Promise.reject())
@@ -996,7 +1285,7 @@ function fetchTitle() {
 }
 $('aLink').addEventListener('input', () => { clearTimeout(titleTimer); titleTimer = setTimeout(fetchTitle, 400); });
 function clearForm() {
-  editId = null; resetAuto(); titleFor = null; $('aTitle').hidden = true;
+  editId = null; resetAuto(); titleFor = null; titleConsole = null; ++scan; $('aTitle').hidden = true;
   ['aLink', 'aName', 'aAlt', 'aGame', 'aAltGame', 'aFranchise', 'aComp', 'aCons', 'aYear', 'aClip'].forEach(i => $(i).value = '');
   $('formTitle').textContent = 'Nova música'; $('aSave').textContent = 'ADICIONAR'; $('aCancel').hidden = true;
 }
@@ -1008,11 +1297,47 @@ $('aSave').onclick = () => {
   if (!s.link || !s.name || !s.game || !s.console || !/^\d{4}$/.test(s.year)) { setAmsg('Preencha todos os campos (ano com 4 dígitos).'); return; }
   if (s.clip && parseTime(s.clip) === null) { setAmsg('Início do trecho inválido. Use 1:30 ou 90 (ou deixe vazio).'); return; }
   setAmsg('');
+  // discrepâncias para verificar depois: as da busca de agora, ou as que a música já tinha
+  const old = db.find(x => x.id === editId) || {};
+  if (old.checkOk) s.checkOk = old.checkOk;
+  setCheck(s, formCheck || old.check || []);
   if (editId) { const i = db.findIndex(x => x.id === editId); db[i] = {...s, id: editId}; }
   else db.push({...s, id: Date.now() + '' + Math.floor(Math.random() * 1000)});
   saveDb(); clearForm(); drawList();
 };
 $('aCancel').onclick = clearForm;
+// check = discrepâncias a verificar; checkOk = as que o admin já marcou como verificadas (não voltam a aparecer).
+// Os dois ficam só neste navegador: não vão para o musicas.json exportado.
+function setCheck(s, bad) {
+  if (bad.length && bad.join('|') !== s.checkOk) s.check = bad; else delete s.check;
+}
+function checkDone(id) {
+  const s = db.find(x => x.id === id); if (!s || !s.check) return;
+  s.checkOk = s.check.join('|'); delete s.check; saveDb(); drawList();
+}
+// Confere o banco inteiro, um jogo por vez, e anota as discrepâncias (não muda nenhum dado das músicas)
+let checking = false;
+$('checkAll').onclick = async () => {
+  if (checking) { checking = false; return; }
+  checking = true; $('checkAll').textContent = 'PARAR CONFERÊNCIA';
+  const groups = [...new Map(db.map(s => [canon(s.game) + '|' + norm(s.console), s])).values()], fail = [];
+  let n = 0;
+  for (const g of groups) {
+    if (!checking) break;
+    $('checkMsg').textContent = `Conferindo ${++n} de ${groups.length}: ${g.game}…`;
+    try {
+      const info = await wdGameInfo(g.game, g.console);
+      if (!info || info.failed.length) { fail.push(g.game); if (!info) continue; }
+      db.filter(s => same(s.game, g.game) && norm(s.console) === norm(g.console)).forEach(s => setCheck(s, checkFacts(s, info.facts).bad));
+      saveDb();
+    } catch (e) { fail.push(g.game); }
+  }
+  const stopped = !checking;
+  checking = false; $('checkAll').textContent = 'CONFERIR BANCO'; drawList();
+  const k = db.filter(s => s.check).length;
+  $('checkMsg').textContent = `${stopped ? 'Conferência interrompida' : 'Conferência terminada'}: ${k} música${k === 1 ? '' : 's'} para verificar.` +
+    (fail.length ? ` Não consegui conferir por completo: ${fail.join(', ')}.` : '');
+};
 function setAmsg(t, ok) { $('amsg').textContent = t; $('amsg').classList.toggle('ok', !!ok); }
 // Toca o trecho do link que está no formulário, para conferir antes de salvar.
 // Clicar de novo repete o MESMO trecho; só sorteia outro se o link ou o início mudarem.
@@ -1044,8 +1369,9 @@ $('aTest').onclick = async () => {
 };
 function editSong(id) {
   const s = db.find(x => x.id === id); if (!s) return;
-  editId = id; resetAuto(); titleFor = ytId(s.link); $('aTitle').hidden = true;
+  editId = id; resetAuto(); titleFor = ytId(s.link); titleConsole = null; ++scan; $('aTitle').hidden = true;
   $('aLink').value = s.link; $('aName').value = s.name; $('aGame').value = s.game; $('aCons').value = s.console; $('aYear').value = s.year; $('aClip').value = s.clip || ''; $('aAlt').value = s.alt || ''; $('aAltGame').value = s.altGame || ''; $('aComp').value = s.composer || ''; $('aFranchise').value = s.franchise || '';
+  if (s.check) { formCheck = s.check; markBad(s.check); $('aTitle').innerHTML = '<span class="warn">⚠ As bases discordam:</span>' + s.check.map(x => `<br>• ${esc(x)}`).join(''); $('aTitle').hidden = false; }
   $('formTitle').textContent = 'Editando música'; $('aSave').textContent = 'SALVAR ALTERAÇÕES'; $('aCancel').hidden = false;
   window.scrollTo(0, 0);
 }
@@ -1055,7 +1381,7 @@ function delSong(id) {
 }
 $('exp').onclick = () => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db.map(({check, checkOk, ...s}) => s), null, 2)], {type: 'application/json'}));
   a.download = 'musicas.json'; a.click();
 };
 $('impBtn').onclick = () => $('imp').click();
