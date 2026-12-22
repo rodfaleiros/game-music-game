@@ -250,7 +250,8 @@
     "alt": "",
     "altGame": "Probotector",
     "id": "1797713156837369",
-    "composer": "Hidenori Maezawa; Kiyohiro Sada; Kazuki Muraoka"
+    "composer": "Hidenori Maezawa; Kiyohiro Sada; Kazuki Muraoka",
+    "checkOk": "Compositor sem confirmação em nenhuma base: Kazuki Muraoka"
   },
   {
     "link": "https://www.youtube.com/watch?v=u2LF2t4YlBI",
@@ -327,8 +328,9 @@
     "alt": "",
     "altGame": "Megaman 4; Rockman 4; MM4",
     "id": "179771345100177",
-    "composer": "Minae Fujii; Yasuaki Fujita",
-    "franchise": "Mega Man"
+    "composer": "Minae Fujii = Minae Saito = Ojalin; Yasuaki Fujita = Bun Bun",
+    "franchise": "Mega Man",
+    "checkOk": "Compositor sem confirmação em nenhuma base: Yasuaki Fujita"
   },
   {
     "link": "https://www.youtube.com/watch?v=FZWDWJNYEhk",
@@ -526,7 +528,8 @@
     "clip": "",
     "alt": "Main Theme; Title Theme; Title Screen; Intro Screen",
     "id": "1797714296596105",
-    "composer": "Francis Mechner"
+    "composer": "Francis Mechner",
+    "checkOk": "Ano (EUA) 1990: Wikipédia diz 1989 (NA)|Compositor Francis Mechner: Wikipédia diz Francis Mechner; Tom Rettig; Mark Cooksey; Matt Furniss"
   },
   {
     "link": "https://www.youtube.com/watch?v=aTJLT7dHje8",
@@ -588,7 +591,7 @@
     "alt": "",
     "altGame": "DKC; Super Donkey Kong",
     "id": "1797714644758227",
-    "composer": "David Wise; Eveline Novakovic; Robin Beanland",
+    "composer": "David Wise; Eveline Novakovic = Eveline Fischer; Robin Beanland",
     "franchise": "Donkey Kong"
   },
   {
@@ -798,7 +801,8 @@
     "alt": "E1M1",
     "altGame": "Doom 1",
     "id": "179771533417712",
-    "composer": "Bobby Prince"
+    "composer": "Bobby Prince = Robert Prince",
+    "checkOk": "Compositor Bobby Prince: Wikidata diz Robert Prince; Aubrey Hodges"
   },
   {
     "link": "https://www.youtube.com/watch?v=e3YzmjmAGoI",
