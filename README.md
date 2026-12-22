@@ -14,7 +14,7 @@ Ouça um trecho de 10 segundos (até 3 vezes) e responda: nome da música, jogo,
   Cada acerto vale 5; jogo errado mas da mesma franquia vale 2; ano até 8 (máx. 28 por rodada).
   Antes de começar, os jogadores escolhem quais categorias responder; só elas aparecem e valem pontos.
 - Ano: vale o lançamento nos EUA; outra região só quando não há data dos EUA.
-- Compositor: se o jogo tem vários, acertar qualquer um vale.
+- Compositor: se o jogo tem vários, acertar qualquer um vale. Sobrenome + nome vale igual. No banco, `;` separa pessoas e `=` separa nomes da mesma pessoa (`Bobby Prince = Robert Prince`).
 - No celular (Android), a tela de bloqueio mostra "Música misteriosa" em vez do título do vídeo.
 
 ## Banco de músicas

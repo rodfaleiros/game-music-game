@@ -179,7 +179,7 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
       <div class="card about">
         <p class="aboutTitle">GAME MUSIC GAME</p>
         <p>by Rodrigo Faleiros - <a href="https://instagram.com/rodfaleiros" target="_blank" rel="noopener">instagram.com/rodfaleiros</a></p>
-        <p><b>Versão atual: 1.2.2 - 22/12/2026</b></p>
+        <p><b>Versão atual: 1.2.3 - 22/12/2026</b></p>
         <p>Alterações:</p>
         <ul>
           <li>No modo EASY, agora dá para escolher quais categorias responder</li>
@@ -188,6 +188,7 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
           <li>Agora dá para escolher a quantidade de rodadas (1 a 9)</li>
           <li>Agora dá para escolher a quantidade de jogadores (1 a 4)</li>
           <li>Se a música não carregar, aparece um botão para trocar por outra</li>
+          <li>Compositor: sobrenome + nome também vale (Kondo Koji = Koji Kondo), assim como pseudônimos cadastrados</li>
         </ul>
         <p>Versão 1.1 - 20/12/2026:</p>
         <ul>
@@ -230,8 +231,8 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
       <input id="aAltGame" placeholder="ex.: Super Mario World 2; SMW2" autocomplete="off"></label>
     <label>Franquia (opcional) — no EASY, errar o jogo mas acertar a franquia vale 2 pontos
       <input id="aFranchise" placeholder="ex.: Super Mario; Zelda; Mega Man" autocomplete="off"></label>
-    <label>Compositor(es) — separe com <b>;</b> (acertar qualquer um vale)
-      <input id="aComp" placeholder="ex.: Koji Kondo; Kenta Nagata" autocomplete="off"></label>
+    <label>Compositor(es) — separe com <b>;</b> (acertar qualquer um vale). Outros nomes da mesma pessoa: use <b>=</b>
+      <input id="aComp" placeholder="ex.: Koji Kondo; Bobby Prince = Robert Prince" autocomplete="off"></label>
     <label>Console<input id="aCons"></label>
     <label>Ano de lançamento (nos EUA; outra região só se não saiu lá)<input id="aYear" type="number" min="1950" max="2100"></label>
     <label>Início do trecho (opcional) — ex.: <b>1:30</b> ou <b>90</b>. Vazio = trecho aleatório a cada rodada
@@ -242,6 +243,8 @@ table.lst .hasChk,table.lst .hasChk td{border-bottom:0}
   </div>
   <div class="row"><button class="sec" id="checkAll">CONFERIR BANCO</button></div>
   <p class="status" id="checkMsg">Compara as músicas com Wikidata, Wikipédia e Libretro e anota as discrepâncias na lista.</p>
+  <div class="row"><label style="width:260px;margin:0">Ordenar músicas por
+    <select id="sortBy"><option value="">Ordem de cadastro</option><option value="name">Nome</option><option value="console">Console</option><option value="game">Jogo</option><option value="year">Ano</option><option value="composer">Compositor</option></select></label></div>
   <div class="card tbl"><div id="list"></div></div>
   <div class="row">
     <button class="sec" id="exp">EXPORTAR musicas.json</button>
@@ -389,13 +392,23 @@ function nameScore(ans, song) {
 function gameScore(ans, song) {
   return Math.max(...[song.game, ...altGameList(song)].map(n => textScore(ans, n, 7)));
 }
-// Compositor (HARD): melhor nota entre todos os compositores do jogo. A ordem das palavras não importa
-// ("Kondo Koji" = "Koji Kondo"); só o sobrenome vale parte dos pontos.
-const compList = s => splitAlt(s.composer);
+// Compositor: no banco, ";" separa pessoas e "=" separa nomes da mesma pessoa ("Minae Fujii = Minae Saito = Ojalin").
+// O primeiro nome é o que aparece nas listas; os outros valem igual em todas as músicas dessa pessoa.
+const compPeople = s => splitAlt(s.composer).map(p => p.split('=').map(x => x.trim()).filter(Boolean)).filter(p => p.length);
+const compList = s => compPeople(s).map(p => p[0]);
 const sortWords = x => canon(x).split(' ').sort().join(' ');
+function compNames(name) {
+  const out = [name];
+  db.forEach(s => compPeople(s).forEach(p => { if (p.length > 1 && p.some(x => same(x, name))) p.forEach(x => { if (!out.some(o => same(o, x))) out.push(x); }); }));
+  return out;
+}
+// Nome + sobrenome (só duas palavras) vale também invertido: "Kondo Koji" = "Koji Kondo"
+const compForms = name => compNames(name).flatMap(n => { const w = n.split(/\s+/); return w.length === 2 ? [n, w[1] + ' ' + w[0]] : [n]; });
+const compText = s => compList(s).map(n => { const [a, ...o] = compNames(n); return a + (o.length ? ` (${o.join(', ')})` : ''); }).join(', ');
+// HARD: melhor nota entre todos os compositores do jogo e todas as formas do nome
 function composerScore(ans, song) {
   if (!String(ans || '').trim()) return 0;
-  return Math.max(0, ...compList(song).map(c => Math.max(textScore(ans, c, 10), wordNumScore(sortWords(ans), sortWords(c), 10))));
+  return Math.max(0, ...compList(song).flatMap(compForms).map(c => textScore(ans, c, 10)));
 }
 // ---- Modo EASY: respostas escolhidas em listas. Certo = 5, errado = 0.
 // Jogo errado mas da mesma franquia (Zelda OoT × Zelda ALttP) = 2.
@@ -408,7 +421,7 @@ function easyGameScore(ans, song) {
   return mine.some(f => real.some(g => same(f, g))) ? FRANCHISE_PTS : 0;
 }
 const easyNameScore = (ans, song) => same(ans, song.name) ? EASY_PTS : 0;
-const easyComposerScore = (ans, song) => compList(song).some(c => same(ans, c)) ? EASY_PTS : 0;
+const easyComposerScore = (ans, song) => compList(song).flatMap(compForms).some(c => same(ans, c)) ? EASY_PTS : 0;
 function yearScore(ans, corr) {
   const a = parseInt(ans, 10), c = parseInt(corr, 10);
   if (isNaN(a) || isNaN(c)) return 0;
@@ -661,14 +674,15 @@ function checkFacts(v, f) {
   const yl = yearLists(f, cons);
   if (v.year) put(yl.us ? 'Ano (EUA)' : 'Ano', v.year, yl.lists.map(([n, l]) =>
     [n, Math.min(...l.map(x => x.year)) === +v.year, [...new Map(l.map(x => [x.year, x.year + (x.region ? ` (${x.region})` : '')])).values()].slice(0, 4).join(', ')]));
-  const mine = splitAlt(v.composer), eq = (a, b) => {
+  const mine = compList(v), own = compPeople(v), namesOf = m => [...compNames(m), ...own.find(p => p[0] === m)];
+  const eq = (m, x) => namesOf(m).some(n => eqName(n, x)), eqName = (a, b) => {
     if (sortWords(a) === sortWords(b)) return true;
     const x = canon(a).split(' '), y = canon(b).split(' ');           // "Jeff Briggs" = "Jeffery L. Briggs"
     return x.length > 1 && y.length > 1 && x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0];
   };
   const lists = src.map(([s, n]) => [n, compsFor(s.composers || [], cons)]).filter(([, l]) => l.length);
   if (mine.length) {
-    put('Compositor', mine.join('; '), lists.map(([n, l]) => [n, l.every(x => mine.some(y => eq(x, y))), l.join('; ')]));
+    put('Compositor', mine.join('; '), lists.map(([n, l]) => [n, l.every(x => mine.some(m => eq(m, x))), l.join('; ')]));
     const alone = mine.filter(x => lists.length && !lists.some(([, l]) => l.some(y => eq(x, y))));
     if (alone.length) bad.push(`Compositor sem confirmação em nenhuma base: ${alone.join('; ')}`);
   }
@@ -973,7 +987,8 @@ const allComposers = () => uniq(db.flatMap(compList));
 // Campo com lista + autocompletar: clicar abre a lista; digitar filtra (qualquer parte do nome);
 // setas ↑ ↓ escolhem, Enter confirma, Esc fecha.
 const plain = x => norm(x).replace(/[^a-z0-9]+/g, ' ').trim();
-function combo(id, getOptions, onPick) {
+// keys: outros textos que também encontram a opção (ex.: pseudônimos do compositor)
+function combo(id, getOptions, onPick, keys = o => [o]) {
   const inp = $(id), ul = document.createElement('ul');
   ul.hidden = true; inp.parentNode.appendChild(ul);
   let items = [], hi = -1;
@@ -985,7 +1000,7 @@ function combo(id, getOptions, onPick) {
   };
   function render(all) {
     const q = all ? '' : plain(inp.value);
-    items = getOptions().filter(o => !q || plain(o).includes(q));
+    items = getOptions().filter(o => !q || keys(o).some(k => plain(k).includes(q)));
     hi = items.findIndex(o => same(o, inp.value)); if (hi < 0 && q && items.length) hi = 0;
     ul.innerHTML = items.length ? items.map((o, i) => `<li data-i="${i}"${i === hi ? ' class="on"' : ''}>${mark(o, q)}</li>`).join('')
                                 : '<li class="none">Nenhuma opção</li>';
@@ -1031,7 +1046,7 @@ function combo(id, getOptions, onPick) {
   inp.addEventListener('blur', () => {
     ul.hidden = true;
     // digitou o nome inteiro (sem escolher na lista)? usa a grafia da lista
-    const m = getOptions().find(o => same(o, inp.value)); if (m && m !== inp.value) { inp.value = m; onPick && onPick(); }
+    const all = getOptions(), m = all.find(o => same(o, inp.value)) || all.find(o => keys(o).some(k => same(k, inp.value))); if (m && m !== inp.value) { inp.value = m; onPick && onPick(); }
   });
 }
 // trocar o console limpa jogo e música que não são dele; trocar o jogo limpa a música que não é dele
@@ -1041,7 +1056,7 @@ $('eCons').addEventListener('change', () => {
 });
 combo('eGame', easyGames, () => { if ($('eName').value && !easySongs().some(n => same(n, $('eName').value))) $('eName').value = ''; });
 combo('eName', easySongs);
-combo('eComp', allComposers);
+combo('eComp', allComposers, null, compForms);
 
 function refreshPlay() {
   $('play').textContent = `PLAY (${3 - plays} restante${3 - plays === 1 ? '' : 's'})`;
@@ -1128,7 +1143,7 @@ function reveal() {
   if (locked) return;
   locked = true; token++; stopAll(); showMediaOff(); setFields(false); $('reveal').disabled = true; $('play').disabled = true;
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
-  const comps = compList(cur).join(', ');
+  const comps = compText(cur);
   // p = pontos na ordem fixa [nome, jogo, console, ano, compositor]; rows = ordem em que aparecem na tela
   let p, rows;
   if (mode === 'easy') {
@@ -1215,11 +1230,22 @@ $('reveal').onclick = reveal;
 
 /* ---------- Admin ---------- */
 let editId = null;
+// Ordenação da lista: só muda como ela aparece, não a ordem no banco. Empates: por jogo e depois por nome.
+const SORT_KEY = 'gamequiz_sort';
+try { $('sortBy').value = localStorage.getItem(SORT_KEY) || ''; } catch (e) {}
+if ($('sortBy').selectedIndex < 0) $('sortBy').value = '';
+$('sortBy').onchange = () => { try { localStorage.setItem(SORT_KEY, $('sortBy').value); } catch (e) {} drawList(); };
+function sortedDb() {
+  const k = $('sortBy').value;
+  if (!k) return db;
+  const cmp = (a, b, f) => String(a[f] || '').localeCompare(String(b[f] || ''), 'pt-BR', {numeric: true, sensitivity: 'base'});
+  return [...db].sort((a, b) => cmp(a, b, k) || cmp(a, b, 'game') || cmp(a, b, 'name'));
+}
 function drawList() {
   $('list').innerHTML = db.length
     ? `<table class="lst"><tr><th>Nome</th><th>Jogo</th><th>Compositor</th><th>Console</th><th>Ano</th><th>Fonte</th><th></th></tr>` +
-      db.map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr${s.check ? ' class="hasChk"' : ''}><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
-      <td data-l="Compositor"${bad('Compositor')}>${w('Compositor')}${compList(s).length ? esc(compList(s).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console"${bad('Console')}>${w('Console')}${esc(s.console)}</td><td data-l="Ano"${bad('Ano')}>${w('Ano')}${esc(s.year)}</td>
+      sortedDb().map(s => { const k = srcKind(s.link), al = altList(s), bad = l => isBad(s.check, l) ? ' class="bad"' : '', w = l => isBad(s.check, l) ? '⚠ ' : ''; return `<tr${s.check ? ' class="hasChk"' : ''}><td><b>${esc(s.name)}</b>${al.length ? `<br><span class="hint">também: ${esc(al.join('; '))}</span>` : ''}</td><td data-l="Jogo">${esc(s.game)}${altGameList(s).length ? `<br><span class="hint">também: ${esc(altGameList(s).join('; '))}</span>` : ''}${s.franchise ? `<br><span class="hint">franquia: ${esc(s.franchise)}</span>` : ''}</td>
+      <td data-l="Compositor"${bad('Compositor')}>${w('Compositor')}${compList(s).length ? esc(splitAlt(s.composer).join('; ')) : '<span class="warn">falta</span>'}</td><td data-l="Console"${bad('Console')}>${w('Console')}${esc(s.console)}</td><td data-l="Ano"${bad('Ano')}>${w('Ano')}${esc(s.year)}</td>
       <td data-l="Fonte">${k === 'Drive' ? '<span class="warn" title="Link do Google Drive não toca: troque por YouTube ou arquivo direto">⚠ Drive</span>' : k}${s.clip ? ' <span class="hint">@' + esc(s.clip) + '</span>' : ''}</td>
       <td style="white-space:nowrap"><button class="sec" style="padding:6px 10px" onclick="editSong('${s.id}')">Editar</button>
       <button class="del" style="padding:6px 10px" onclick="delSong('${s.id}')">Excluir</button></td></tr>` +
@@ -1294,7 +1320,7 @@ async function fillGameInfo(tries, cons, hint) {
   const useKnown = known && (!cons || norm(cons) === norm(known.console));   // mesmo jogo em outro console: ano pode ser outro
   autoFill('aCons', useKnown ? known.console : dbConsole(cons || info && info.console || ''));
   autoFill('aYear', useKnown ? known.year : info && info.year);
-  autoFill('aComp', known && known.composer ? compList(known).join('; ') : info ? info.composers.join('; ') : '');
+  autoFill('aComp', known && known.composer ? splitAlt(known.composer).join('; ') : info ? info.composers.join('; ') : '');
   const chk = info ? checkFacts({console: $('aCons').value.trim(), year: $('aYear').value, composer: $('aComp').value}, info.facts) : null;
   formCheck = chk ? chk.bad : null;
   markBad(formCheck);
@@ -1356,7 +1382,7 @@ $('aSave').onclick = () => {
 };
 $('aCancel').onclick = clearForm;
 // check = discrepâncias a verificar; checkOk = as que o admin já marcou como verificadas (não voltam a aparecer).
-// Os dois ficam só neste navegador: não vão para o musicas.json exportado.
+// check fica só neste navegador; checkOk vai no musicas.json exportado, para a verificação não se perder.
 function setCheck(s, bad) {
   if (bad.length && bad.join('|') !== s.checkOk) s.check = bad; else delete s.check;
 }
@@ -1430,7 +1456,7 @@ function delSong(id) {
 }
 $('exp').onclick = () => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(db.map(({check, checkOk, ...s}) => s), null, 2)], {type: 'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db.map(({check, ...s}) => s), null, 2)], {type: 'application/json'}));
   a.download = 'musicas.json'; a.click();
 };
 $('impBtn').onclick = () => $('imp').click();
